@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="X-Ring">
+<title>X-Ring — Penghitung Skor Offline</title>
+<!-- PWA: manifest & ikon 512x512 (dipakai saat di-hosting via https / dibungkus APK) -->
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+<style>
+/* =========================================================
+   TEMA: terang (outdoor, kontras tinggi) & gelap
+   ========================================================= */
+:root{
+  --bg:#ffffff; --card:#ffffff; --surface:#eef1f4; --text:#000000; --muted:#3b4450;
+  --border:#5b6573; --line:#d3d8de; --accent:#0040a8; --accent-text:#ffffff;
+  --danger:#b00020; --ok:#0a7a35; --shadow:0 1px 3px rgba(0,0,0,.18);
+  /* Warna ring standar World Archery */
+  --gold:#FFE552; --red:#F65058; --blue:#00B4E4; --black:#1d1d1f; --white:#ffffff; --miss:#7a828c;
+  --radius:14px; --nav-h:64px;
+}
+[data-theme="dark"]{
+  --bg:#0b0f14; --card:#151b23; --surface:#1e2631; --text:#f4f7fa; --muted:#a7b3c0;
+  --border:#56637a; --line:#2a3441; --accent:#5aa9ff; --accent-text:#00142e;
+  --danger:#ff5c6c; --ok:#3ddc84; --shadow:0 1px 3px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.4}
+button,input,select{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---------- Struktur utama ---------- */
+.appbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
+[data-theme="dark"] .appbar{background:rgba(11,15,20,.78)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{font-size:28px}
+.title{font-weight:800;font-size:18px}
+.subtitle{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.icon-btn{min-width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:22px}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:12px 12px calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);
+  background:rgba(255,255,255,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:2px solid var(--line);padding:2px 4px env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(0,0,0,.07)}
+[data-theme="dark"] .bottomnav{background:rgba(21,27,35,.84)}
+.bottomnav button{position:relative;height:var(--nav-h);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;font-size:12px;font-weight:600;color:var(--muted);transition:color .25s ease,transform .18s cubic-bezier(.34,1.56,.64,1);overflow:hidden;border-radius:14px}
+.bottomnav button::before{content:"";position:absolute;top:0;width:36px;height:3.5px;border-radius:0 0 6px 6px;background:var(--accent);
+  transform:scaleX(0);opacity:0;transition:transform .32s cubic-bezier(.34,1.56,.64,1),opacity .25s ease}
+.bottomnav button span{position:relative;z-index:1;display:inline-grid;place-items:center;width:46px;height:30px;border-radius:99px;font-size:21px;line-height:1;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .25s ease,box-shadow .25s ease}
+.bottomnav button:hover:not(.on) span{transform:translateY(-2px);background:var(--surface)}
+.bottomnav button:active{transform:scale(.91)}
+.bottomnav button:active span{transform:scale(.85)}
+.bottomnav button.on{color:var(--accent);font-weight:800}
+.bottomnav button.on::before{transform:scaleX(1);opacity:1}
+.bottomnav button.on span{background:rgba(0,64,168,.13);transform:translateY(-2px) scale(1.12);box-shadow:0 3px 10px rgba(0,64,168,.16);
+  animation:navPop .42s cubic-bezier(.34,1.56,.64,1)}
+[data-theme="dark"] .bottomnav button.on span{background:rgba(90,169,255,.18);box-shadow:0 3px 12px rgba(90,169,255,.22)}
+@keyframes navPop{
+  0%{transform:translateY(2px) scale(.75)}
+  55%{transform:translateY(-4px) scale(1.2)}
+  100%{transform:translateY(-2px) scale(1.12)}
+}
+.h{font-size:20px;margin:4px 0 12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.label{font-weight:700;font-size:14px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.03em}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* ---------- Tombol ---------- */
+.btn{min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--border);background:var(--card);font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.ghost{background:transparent}
+.btn.wide{width:100%}
+.btn.xl{min-height:60px;font-size:19px}
+.btn.sm{min-height:48px;padding:8px 10px;font-size:14px}
+
+/* ---------- Form & Semua Tab (Background Panahan Global + Glassmorphism) ---------- */
+.view{position:relative;z-index:1}
+.setup-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.setup-bg svg{width:100%;height:100%;display:block}
+.view .card,.view .stat,.view .tab:not(.on),.view .icon-btn{
+  position:relative;z-index:1;background:rgba(255,255,255,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border-color:rgba(91,101,115,.26)}
+[data-theme="dark"] .view .card,[data-theme="dark"] .view .stat,[data-theme="dark"] .view .tab:not(.on),[data-theme="dark"] .view .icon-btn{
+  background:rgba(15,21,30,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border-color:rgba(167,179,192,.22)}
+.view .fmt,.view .face-opt,.view .archer-card,.view .fld input,.view .fld select,.view .inp,.view .btn:not(.primary):not(.danger):not(.start-btn){
+  background:rgba(255,255,255,.76)}
+[data-theme="dark"] .view .fmt,[data-theme="dark"] .view .face-opt,[data-theme="dark"] .view .archer-card,
+[data-theme="dark"] .view .fld input,[data-theme="dark"] .view .fld select,[data-theme="dark"] .view .inp,
+[data-theme="dark"] .view .btn:not(.primary):not(.danger):not(.start-btn){
+  background:rgba(21,28,38,.76)}
+.view .fmt.on{background:linear-gradient(180deg,rgba(0,64,168,.18),rgba(255,255,255,.82))}
+[data-theme="dark"] .view .fmt.on{background:linear-gradient(180deg,rgba(90,169,255,.24),rgba(21,28,38,.84))}
+.view .sticky-col{background:rgba(255,255,255,.88)}
+[data-theme="dark"] .view .sticky-col{background:rgba(21,27,35,.88)}
+.view th,.view tfoot td,.view th.sticky-col,.view tfoot .sticky-col{background:rgba(238,241,244,.88)}
+[data-theme="dark"] .view th,[data-theme="dark"] .view tfoot td,[data-theme="dark"] .view th.sticky-col,[data-theme="dark"] .view tfoot .sticky-col{background:rgba(30,38,49,.88)}
+
+.setup-hero{position:relative;z-index:1;overflow:hidden;border-radius:18px;padding:18px 16px;margin-bottom:14px;
+  background:linear-gradient(135deg,rgba(0,43,115,.85) 0%,rgba(0,78,168,.82) 52%,rgba(10,108,212,.8) 100%);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);color:#ffffff;
+  box-shadow:0 8px 22px rgba(0,64,168,.24);border:2px solid rgba(255,255,255,.22)}
+[data-theme="dark"] .setup-hero{background:linear-gradient(135deg,rgba(11,26,51,.85) 0%,rgba(19,47,92,.82) 52%,rgba(28,70,133,.8) 100%);
+  box-shadow:0 8px 24px rgba(0,0,0,.55);border-color:rgba(90,169,255,.3)}
+.setup-hero-bg{position:absolute;right:-26px;top:-26px;width:148px;height:148px;opacity:.18;pointer-events:none;
+  animation:heroSpin 28s linear infinite}
+@keyframes heroSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.setup-hero-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.setup-hero h2{margin:0;font-size:22px;font-weight:900;letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.setup-hero p{margin:4px 0 0;font-size:13px;opacity:.9;font-weight:500}
+.hero-badges{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.hero-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;
+  background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);font-size:12px;font-weight:800;letter-spacing:.02em;
+  border:1px solid rgba(255,255,255,.22)}
+.hero-pill.gold{background:var(--gold);color:#000;border-color:#d4b400}
+
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--text);letter-spacing:.02em}
+.sec-ico{width:30px;height:30px;border-radius:9px;background:var(--surface);display:inline-grid;place-items:center;font-size:16px}
+.sec-badge{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--surface);color:var(--accent)}
+
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
+.fld input,.fld select,.inp{min-height:48px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);
+  color:var(--text);font-size:16px;font-weight:600;width:100%;transition:border-color .18s,box-shadow .18s}
+.fld input:focus,.fld select:focus,.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,64,168,.15);outline:none}
+[data-theme="dark"] .fld input:focus,[data-theme="dark"] .inp:focus{box-shadow:0 0 0 3px rgba(90,169,255,.2)}
+
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;min-height:48px;background:var(--surface);padding:3px;gap:3px}
+.seg button{flex:1;border:0;border-radius:8px;background:transparent;font-weight:800;font-size:15px;color:var(--muted);transition:all .18s}
+.seg button.on{background:var(--accent);color:var(--accent-text);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+
+.stepper{display:grid;grid-template-columns:42px 1fr 42px;gap:4px;align-items:center}
+.stepper input{text-align:center;padding:8px 4px}
+.step-btn{height:48px;border-radius:11px;border:2px solid var(--line);background:var(--surface);font-size:20px;font-weight:900;
+  color:var(--text);display:grid;place-items:center;transition:transform .08s,background .15s}
+.step-btn:active{transform:scale(.92);background:var(--line)}
+
+.fmt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.fmt{position:relative;min-height:76px;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);
+  background:var(--bg);display:flex;align-items:flex-start;gap:10px;transition:transform .15s cubic-bezier(.34,1.56,.64,1),border-color .18s,box-shadow .18s}
+.fmt:hover{border-color:var(--border);transform:translateY(-1px)}
+.fmt:active{transform:scale(.97)}
+.fmt.full-span{grid-column:1/-1;min-height:64px;align-items:center}
+.fmt-ico{width:40px;height:40px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-size:20px;flex-shrink:0;
+  transition:transform .2s,background .2s}
+.fmt-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.fmt b{font-size:15px;line-height:1.2;display:block}.fmt small{color:var(--muted);font-size:12px;line-height:1.25}
+.fmt-check{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-text);
+  font-size:11px;font-weight:900;display:grid;place-items:center;opacity:0;transform:scale(.5);transition:all .2s cubic-bezier(.34,1.56,.64,1)}
+.fmt.on{border-color:var(--accent);background:linear-gradient(180deg,rgba(0,64,168,.06),transparent);box-shadow:0 4px 12px rgba(0,64,168,.12)}
+[data-theme="dark"] .fmt.on{background:linear-gradient(180deg,rgba(90,169,255,.12),transparent);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.fmt.on .fmt-ico{background:var(--accent);color:var(--accent-text);transform:scale(1.06)}
+.fmt.on .fmt-check{opacity:1;transform:scale(1)}
+
+.face-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.face-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);
+  background:var(--bg);text-align:left;transition:all .18s}
+.face-opt svg{width:38px;height:38px;flex-shrink:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
+.face-opt b{display:block;font-size:14px}.face-opt small{font-size:11px;color:var(--muted);display:block}
+.face-opt.on{border-color:var(--accent);background:rgba(0,64,168,.06);box-shadow:inset 0 0 0 1px var(--accent)}
+[data-theme="dark"] .face-opt.on{background:rgba(90,169,255,.12)}
+
+.archer-list{display:flex;flex-direction:column;gap:10px}
+.archer-card{position:relative;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);
+  display:flex;flex-direction:column;gap:10px;transition:border-color .18s,transform .18s;animation:cardIn .22s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.archer-card:focus-within{border-color:var(--accent)}
+.archer-head{display:flex;align-items:center;gap:8px}
+.archer-num{width:36px;height:36px;border-radius:10px;font-weight:900;font-size:15px;display:grid;place-items:center;flex-shrink:0;
+  border:2px solid rgba(0,0,0,.12)}
+.archer-head .inp{min-height:42px;font-weight:700}
+.rm-btn{min-width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:16px;
+  color:var(--muted);display:grid;place-items:center;transition:all .15s}
+.rm-btn:not(:disabled):hover{border-color:var(--danger);color:var(--danger);background:rgba(176,0,32,.07)}
+.archer-sub{display:grid;grid-template-columns:1fr;gap:8px}
+.cat-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cat-pill{min-height:38px;padding:6px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);
+  font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:4px;transition:all .15s}
+.cat-pill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:800;transform:translateY(-1px)}
+@media (max-width:420px){.cat-pills{grid-template-columns:repeat(2,1fr)}}
+
+.add-archer-btn{margin-top:12px;border:2px dashed var(--accent);background:rgba(0,64,168,.04);color:var(--accent);
+  border-radius:14px;min-height:50px;font-weight:800;transition:all .18s}
+[data-theme="dark"] .add-archer-btn{background:rgba(90,169,255,.08)}
+.add-archer-btn:not(:disabled):hover{background:rgba(0,64,168,.1);transform:translateY(-1px)}
+
+.start-btn{position:relative;overflow:hidden;border-radius:16px;min-height:62px;font-size:19px;font-weight:900;letter-spacing:.02em;
+  background:linear-gradient(135deg,var(--accent) 0%,#0062ff 100%);border:0;color:#fff;
+  box-shadow:0 6px 20px rgba(0,64,168,.32);transition:transform .12s,box-shadow .2s}
+[data-theme="dark"] .start-btn{background:linear-gradient(135deg,#3b93ff 0%,#68b2ff 100%);color:#00142e;
+  box-shadow:0 6px 20px rgba(90,169,255,.3)}
+.start-btn:active{transform:scale(.97)}
+details summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:800;cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"▾";font-size:16px;color:var(--muted);transition:transform .2s}
+details[open] summary::after{transform:rotate(180deg)}
+
+/* ---------- Chip nilai panah (warna ring) ---------- */
+.v{display:inline-grid;place-items:center;font-weight:800;border-radius:50%;border:2px solid transparent}
+.v-gold{background:var(--gold);color:#000;border-color:#b89d00}
+.v-red{background:var(--red);color:#fff;border-color:#b32029}
+.v-blue{background:var(--blue);color:#000;border-color:#007ea1}
+.v-black{background:var(--black);color:#fff;border-color:#000}
+[data-theme="dark"] .v-black{border-color:#8a8f98}
+.v-white{background:var(--white);color:#000;border-color:#555}
+.v-miss{background:var(--miss);color:#fff;border-color:#4b5158}
+.v-empty{background:transparent;border:2px dashed var(--border);color:var(--muted)}
+.chip{width:30px;height:30px;font-size:13px}
+
+/* ---------- Layar input skor ---------- */
+.progress{height:10px;border-radius:99px;background:var(--surface);overflow:hidden;border:1px solid var(--line)}
+.progress>div{height:100%;background:var(--ok);transition:width .3s}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-height:52px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);text-align:left;line-height:1.15}
+.tab b{display:block;font-size:15px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab small{color:var(--muted);font-weight:700}
+.tab.on{border-color:var(--accent);background:var(--accent);color:var(--accent-text)}
+.tab.on small{color:inherit;opacity:.85}
+.end-nav{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px}
+.end-nav .mid{text-align:center}
+.end-nav .mid b{font-size:20px}
+.slots{display:flex;justify-content:center;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+.slot{width:52px;height:52px;font-size:20px;padding:0;transition:transform .12s}
+.slot.sel{outline:4px solid var(--accent);outline-offset:2px;transform:scale(1.08)}
+.end-sum{display:flex;justify-content:space-around;text-align:center;gap:6px;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.end-sum div{font-size:12px;color:var(--muted);font-weight:600}
+.end-sum b{display:block;font-size:20px;color:var(--text)}
+.hint{text-align:center;font-size:13px;color:var(--accent);font-weight:700;min-height:18px}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.key{height:66px;border-radius:16px;font-size:28px;font-weight:900;border-width:3px;transition:transform .07s,filter .07s}
+.key:active{transform:scale(.93);filter:brightness(.9)}
+.key small{font-size:11px;font-weight:700;display:block;margin-top:-4px}
+.actions{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}
+.target-wrap{display:flex;flex-direction:column;align-items:center;margin:10px 0}
+#target{width:min(100%,360px);height:auto;touch-action:manipulation;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.finish{background:var(--ok);color:#fff;border-radius:12px;padding:12px;font-weight:800;text-align:center;margin-bottom:10px}
+
+/* ---------- Tabel / scorecard ---------- */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:2px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--surface);font-size:12px;text-transform:uppercase;color:var(--muted)}
+td.l,th.l{text-align:left}
+tr.click{cursor:pointer}
+tr.click:active{background:var(--surface)}
+tr.cur td{background:var(--surface)}
+tfoot td{font-weight:800;background:var(--surface)}
+.sticky-col{position:sticky;left:0;background:var(--card);z-index:1}
+th.sticky-col,tfoot .sticky-col{background:var(--surface)}
+.rank{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface);font-weight:800}
+.rank.r1{background:var(--gold);color:#000}.rank.r2{background:#c9ced6;color:#000}.rank.r3{background:#d39a5f;color:#000}
+.big{font-size:18px;font-weight:900}
+.list-item{display:flex;flex-direction:column;gap:8px}
+.list-item .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--surface);font-size:12px;font-weight:700}
+.badge.ok{background:var(--ok);color:#fff}
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--muted);font-weight:600}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart text{fill:var(--muted);font-size:10px;font-family:inherit}
+.empty{text-align:center;padding:28px 12px}
+.empty .ico{font-size:48px}
+
+/* ---------- Toast & modal ---------- */
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:var(--text);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal.hidden{display:none}
+.modal-box{background:var(--card);border-radius:16px;padding:18px;max-width:420px;width:100%;border:2px solid var(--line)}
+.modal-box p{white-space:pre-line;margin:0 0 16px;font-size:16px}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- Splash / Loading Screen ---------- */
+.splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility .45s;padding:24px;text-align:center}
+.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-target{position:relative;width:104px;height:104px;display:grid;place-items:center;
+  animation:splashPop .5s cubic-bezier(.34,1.56,.64,1) both}
+.splash-target svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 16px rgba(0,0,0,.18))}
+.splash-ring-pulse{position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--gold);opacity:0;
+  animation:ringPulse 1.3s ease-out .38s infinite}
+.splash-hit-arrow{animation:arrowStrike .55s cubic-bezier(.22,1,.36,1) .28s both;transform-origin:0 0}
+.splash-title{font-size:34px;font-weight:900;letter-spacing:.04em;margin:4px 0 0;
+  background:linear-gradient(135deg,var(--text) 30%,var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  animation:splashFadeUp .5s ease .12s both}
+.splash-sub{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;
+  animation:splashFadeUp .5s ease .22s both}
+.splash-loader{position:relative;width:180px;height:28px;overflow:hidden;margin-top:4px;
+  display:flex;align-items:center;animation:splashFadeUp .5s ease .3s both}
+.splash-loader::before{content:"";position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent);border-radius:99px}
+.splash-arrow-track{width:100%;height:24px;animation:arrowFly 1.05s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes splashPop{0%{transform:scale(.4) rotate(-15deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes splashFadeUp{0%{transform:translateY(12px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes ringPulse{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@keyframes arrowStrike{
+  0%{transform:translate(85px,-85px) scale(1.15);opacity:0}
+  60%{transform:translate(0,0) scale(1);opacity:1}
+  75%{transform:translate(-2px,2px) rotate(-3deg)}
+  90%{transform:translate(1px,-1px) rotate(2deg)}
+  100%{transform:translate(0,0) rotate(0);opacity:1}
+}
+@keyframes arrowFly{
+  0%{transform:translateX(-115%);opacity:0}
+  15%{opacity:1}
+  85%{opacity:1}
+  100%{transform:translateX(115%);opacity:0}
+}
+
+/* ---------- Cetak / PDF ---------- */
+@media print{
+  :root,[data-theme="dark"]{--bg:#fff;--card:#fff;--surface:#eee;--text:#000;--muted:#333;--line:#999}
+  .no-print,.appbar,.bottomnav,.toast,.modal,.splash,.setup-bg{display:none!important}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;break-inside:avoid;border:1px solid #999}
+  .table-wrap{overflow:visible;border:0}
+  th,td{padding:4px;font-size:11px}
+  .chip,.rank,.badge{width:22px;height:22px;font-size:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .badge{width:auto;height:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="splash" class="splash" role="status" aria-live="polite" aria-label="Memuat X-Ring">
+  <div class="splash-target" aria-hidden="true">
+    <div class="splash-ring-pulse"></div>
+    <svg viewBox="-100 -100 200 200">
+      <circle r="96" fill="#ffffff" stroke="#1d1d1f" stroke-width="4"/>
+      <circle r="77" fill="#1d1d1f"/>
+      <circle r="58" fill="#00B4E4"/>
+      <circle r="39" fill="#F65058"/>
+      <circle r="20" fill="#FFE552" stroke="#b89d00" stroke-width="2"/>
+      <circle r="7" fill="#1d1d1f"/>
+      <!-- Anak panah menancap tepat di X-Ring -->
+      <g class="splash-hit-arrow">
+        <line x1="0" y1="0" x2="68" y2="-68" stroke="#1d1d1f" stroke-width="5" stroke-linecap="round"/>
+        <line x1="2" y1="-2" x2="66" y2="-66" stroke="#d0d7de" stroke-width="2" stroke-linecap="round"/>
+        <polygon points="0,0 13,-4 4,-13" fill="#1d1d1f"/>
+        <polygon points="52,-52 70,-56 76,-70 58,-58" fill="#F65058"/>
+        <polygon points="52,-52 56,-70 70,-76 58,-58" fill="#FFE552"/>
+        <circle cx="70" cy="-70" r="3" fill="#00B4E4"/>
+      </g>
+    </svg>
+  </div>
+  <div class="splash-title">X-Ring</div>
+  <div class="splash-sub">Penghitung Skor Panahan</div>
+  <div class="splash-loader" aria-hidden="true">
+    <svg class="splash-arrow-track" viewBox="0 0 140 24" fill="none">
+      <!-- Garis kecepatan angin -->
+      <line x1="2" y1="7" x2="26" y2="7" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+      <line x1="8" y1="17" x2="34" y2="17" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+      <!-- Sayap/Fletching anak panah -->
+      <polygon points="32,12 22,4 38,4 46,12" fill="#F65058"/>
+      <polygon points="32,12 22,20 38,20 46,12" fill="#FFE552"/>
+      <!-- Nock (ekor panah) -->
+      <path d="M26 10 L31 12 L26 14" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Batang anak panah (shaft) -->
+      <line x1="30" y1="12" x2="112" y2="12" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
+      <!-- Mata panah (arrowhead) -->
+      <polygon points="128,12 108,5 113,12 108,19" fill="var(--accent)"/>
+    </svg>
+  </div>
+</div>
+
+<header class="appbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">🎯</span>
+    <div style="min-width:0"><div class="title">X-Ring</div><div class="subtitle" id="subtitle">Offline · siap di lapangan</div></div>
+  </div>
+  <div class="row" style="flex-wrap:nowrap;gap:6px">
+    <button class="icon-btn" data-act="theme" id="themeBtn" aria-label="Ganti tema terang/gelap">🌙</button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<nav class="bottomnav" id="nav" aria-label="Navigasi utama">
+  <button data-act="nav" data-view="setup"><span>＋</span>Baru</button>
+  <button data-act="nav" data-view="score"><span>🎯</span>Skor</button>
+  <button data-act="nav" data-view="board"><span>📋</span>Papan</button>
+  <button data-act="nav" data-view="history"><span>🗂️</span>Riwayat</button>
+  <button data-act="nav" data-view="stats"><span>📈</span>Statistik</button>
+</nav>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <p id="modalMsg"></p>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel">Batal</button>
+      <button class="btn danger" id="modalOk">Ya</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+
+/* =========================================================
+   1) ENGINE — logika perhitungan skor murni (tanpa DOM)
+      Bisa diuji terpisah: buka file dengan akhiran #test
+   ========================================================= */
+const Engine = (() => {
+  // Semua nilai yang sah, urut dari tertinggi
+  const VALUES = ['X', '10', '9', '8', '7', '6', '5', '4', '3', '2', '1', 'M'];
+  const SIX_RING = ['X', '10', '9', '8', '7', '6', '5', 'M'];
+
+  // Poin sebuah anak panah: X = 10, M = 0
+  const points = v => v === 'X' ? 10 : v === 'M' ? 0 : (VALUES.includes(v) ? parseInt(v, 10) : 0);
+  const isValid = v => VALUES.includes(v);
+  // Kunci urut: X di atas 10
+  const sortKey = v => v === 'X' ? 11 : points(v);
+  const sortEnd = end => end.slice().sort((a, b) => sortKey(b) - sortKey(a));
+  const endTotal = end => end.reduce((s, v) => s + points(v), 0);
+  const allowedValues = face => face === '6ring' ? SIX_RING : VALUES;
+
+  /**
+   * Menambah / mengoreksi satu anak panah pada sebuah seri.
+   * slot = indeks yang dikoreksi (null = tambah baru). Hasil selalu terurut.
+   */
+  function applyArrow(end, value, perEnd, slot = null) {
+    if (!isValid(value)) return { ok: false, reason: 'invalid' };
+    const e = end.slice();
+    if (slot !== null && slot >= 0 && slot < e.length) e[slot] = value;
+    else if (e.length < perEnd) e.push(value);
+    else return { ok: false, reason: 'full' };
+    return { ok: true, end: sortEnd(e) };
+  }
+
+  // Statistik lengkap satu pemanah untuk konfigurasi {ends, perEnd}
+  function archerStats(archer, cfg) {
+    const dist = {}; VALUES.forEach(v => dist[v] = 0);
+    const endTotals = [], cumulative = [];
+    let total = 0, arrows = 0;
+    for (let i = 0; i < cfg.ends; i++) {
+      const end = (archer.ends && archer.ends[i]) || [];
+      const t = endTotal(end);
+      total += t; arrows += end.length;
+      end.forEach(v => { if (v in dist) dist[v]++; });
+      endTotals.push(end.length ? t : null);
+      cumulative.push(total);
+    }
+    const maxArrows = cfg.ends * cfg.perEnd;
+    return {
+      total, arrows, maxArrows, dist, endTotals, cumulative,
+      avg: arrows ? total / arrows : 0,
+      xs: dist.X, tens: dist.X + dist['10'], misses: dist.M,
+      complete: arrows >= maxArrows
+    };
+  }
+
+  // Tie-break: total → jumlah 10+X → jumlah X
+  const compareStats = (a, b) => (b.total - a.total) || (b.tens - a.tens) || (b.xs - a.xs);
+
+  // Peringkat; nilai yang benar-benar sama mendapat peringkat sama (1,1,3)
+  function ranking(archers, cfg) {
+    const list = archers.map((archer, index) => ({ archer, index, stats: archerStats(archer, cfg) }));
+    list.sort((p, q) => compareStats(p.stats, q.stats) || p.index - q.index);
+    list.forEach((r, i) => {
+      r.rank = (i > 0 && compareStats(list[i - 1].stats, r.stats) === 0) ? list[i - 1].rank : i + 1;
+    });
+    return list;
+  }
+
+  // Persentase penyelesaian sesi (0..1)
+  function progress(s) {
+    const max = s.ends * s.perEnd * s.archers.length;
+    if (!max) return 0;
+    const shot = s.archers.reduce((n, a) => n + a.ends.slice(0, s.ends).reduce((m, e) => m + (e ? e.length : 0), 0), 0);
+    return Math.min(1, shot / max);
+  }
+
+  // Jarak dari pusat (0 = tengah, 1 = tepi luar) → nilai ring. Panah di garis = nilai lebih tinggi.
+  function ringFromRadius(r, face) {
+    const n = face === '6ring' ? 6 : 10;
+    const xr = face === '6ring' ? 1 / 12 : 0.05;
+    if (!(r >= 0) || r > 1) return 'M';
+    if (r <= xr) return 'X';
+    return String(11 - Math.max(1, Math.ceil(r * n - 1e-9)));
+  }
+
+  // Unit test sederhana
+  function selfTest() {
+    const res = [];
+    const eq = (name, got, exp) => res.push({ name, ok: JSON.stringify(got) === JSON.stringify(exp), got: JSON.stringify(got), exp: JSON.stringify(exp) });
+    eq('poin X = 10', points('X'), 10);
+    eq('poin M = 0', points('M'), 0);
+    eq('nilai tidak sah = 0', points('11'), 0);
+    eq('urut seri', sortEnd(['7', 'X', 'M', '10']), ['X', '10', '7', 'M']);
+    eq('total seri', endTotal(['X', '10', '9']), 29);
+    eq('seri penuh ditolak', applyArrow(['9', '9', '9'], 'X', 3).ok, false);
+    eq('koreksi slot', applyArrow(['9', '8', '7'], 'X', 3, 2).end, ['X', '9', '8']);
+    eq('input salah ditolak', applyArrow([], '11', 3).ok, false);
+    const cfg = { ends: 2, perEnd: 3 };
+    const A = { ends: [['X', '10', '9'], ['9', '9', '9']] };   // 56, 10+X=2, X=1
+    const B = { ends: [['10', '10', '9'], ['9', '9', '9']] };  // 56, 10+X=2, X=0
+    const C = { ends: [['X', '9', '9'], ['10', '9', '9']] };   // 56, 10+X=2, X=1
+    const rk = ranking([B, A, C], cfg);
+    eq('tie-break peringkat', rk.map(r => r.rank), [1, 1, 3]);
+    eq('tie-break urutan', rk.map(r => r.index), [1, 2, 0]);
+    const st = archerStats(A, cfg);
+    eq('statistik', [st.total, st.tens, st.xs, st.arrows, st.avg.toFixed(3)], [56, 2, 1, 6, '9.333']);
+    eq('rata-rata kosong', archerStats({ ends: [] }, cfg).avg, 0);
+    eq('ring X', ringFromRadius(0.03, 'full'), 'X');
+    eq('ring di garis 10/9', ringFromRadius(0.1, 'full'), '10');
+    eq('ring 1', ringFromRadius(0.95, 'full'), '1');
+    eq('meleset', ringFromRadius(1.01, 'full'), 'M');
+    eq('6 ring → 5', ringFromRadius(0.9, '6ring'), '5');
+    eq('progress', progress({ ends: 2, perEnd: 3, archers: [A, { ends: [] }] }), 0.5);
+    return res;
+  }
+
+  return { VALUES, points, isValid, sortEnd, endTotal, allowedValues, applyArrow, archerStats, compareStats, ranking, progress, ringFromRadius, selfTest };
+})();
+
+/* =========================================================
+   2) KONFIGURASI FORMAT & KATEGORI
+   ========================================================= */
+const FORMATS = {
+  indoor18:   { label: 'Indoor 18 m',   desc: '20 seri × 3 · face 40 cm',   icon: '🏛️', distance: '18 m', ends: 20, perEnd: 3, face: 'full',  cat: 'Recurve' },
+  outdoor70:  { label: 'Outdoor 70 m',  desc: 'Recurve · 12 × 6 (720)',     icon: '🌿', distance: '70 m', ends: 12, perEnd: 6, face: 'full',  cat: 'Recurve' },
+  compound50: { label: '50 m Compound', desc: '12 × 6 · face 80 cm 6 ring', icon: '⚙️', distance: '50 m', ends: 12, perEnd: 6, face: '6ring', cat: 'Compound' },
+  m30:        { label: '30 m Standar',  desc: '12 seri × 3 · face 80 cm',   icon: '🎯', distance: '30 m', ends: 12, perEnd: 3, face: 'full',  cat: 'Recurve' },
+  custom:     { label: 'Custom Bebas',  desc: 'Atur jarak, seri & target sendiri', icon: '✨', distance: '', ends: 10, perEnd: 6, face: 'full',  cat: null }
+};
+const CATEGORIES = ['Recurve', 'Compound', 'Barebow', 'Tradisional'];
+const CAT_ICONS = { Recurve: '🏹', Compound: '⚙️', Barebow: '🪵', Tradisional: '🪶' };
+const ARCHER_COLORS = ['v-gold', 'v-red', 'v-blue', 'v-black', 'v-gold', 'v-red', 'v-blue', 'v-black'];
+const MAX_ARCHERS = 8, MAX_ENDS = 50;
+
+/* =========================================================
+   3) UTILITAS
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const fmtDate = s => { if (!s) return '-'; const d = new Date(s + 'T00:00:00'); return isNaN(d) ? s : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const fmtAvg = n => n.toFixed(2).replace('.', ',');
+const vibrate = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+const normName = s => String(s || '').trim().toLowerCase();
+
+// Kelas warna ring untuk sebuah nilai
+function valClass(v) {
+  if (v === 'X' || v === '10' || v === '9') return 'v-gold';
+  if (v === '8' || v === '7') return 'v-red';
+  if (v === '6' || v === '5') return 'v-blue';
+  if (v === '4' || v === '3') return 'v-black';
+  if (v === '2' || v === '1') return 'v-white';
+  return 'v-miss';
+}
+const chip = v => v ? `<span class="v chip ${valClass(v)}">${esc(v)}</span>` : `<span class="v chip v-empty">·</span>`;
+
+function formatLabel(s) {
+  if (s.formatId !== 'custom' && FORMATS[s.formatId]) return FORMATS[s.formatId].label;
+  return `Custom ${s.distance || ''}`.trim();
+}
+// Kunci pengelompokan untuk rekor pribadi
+const groupKey = s => s.formatId !== 'custom' ? s.formatId : `custom|${normName(s.distance)}|${s.ends}x${s.perEnd}|${s.face}`;
+const groupLabel = s => `${formatLabel(s)} · ${s.ends}×${s.perEnd}`;
+
+/* =========================================================
+   4) PENYIMPANAN (localStorage) + validasi data
+   ========================================================= */
+const Store = {
+  KEY: 'skorPanahan.v1',
+  ok: true,
+  data: { sessions: [], activeId: null, theme: null, lastArchers: [], lastFormat: 'outdoor70' },
+  load() {
+    try {
+      const raw = localStorage.getItem(this.KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        this.data = Object.assign(this.data, d);
+        this.data.sessions = (Array.isArray(d.sessions) ? d.sessions : []).map(normalizeSession).filter(Boolean);
+      }
+    } catch (e) {
+      // Data rusak / storage diblokir: simpan cadangan bila bisa
+      try { localStorage.setItem(this.KEY + '.rusak.' + Date.now(), localStorage.getItem(this.KEY)); } catch (_) { this.ok = false; }
+    }
+  },
+  save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); }
+    catch (e) { toast('⚠️ Gagal menyimpan (penyimpanan penuh/diblokir)'); }
+  }
+};
+
+// Membersihkan sesi dari data yang tidak valid
+function normalizeSession(s) {
+  if (!s || typeof s !== 'object') return null;
+  const ends = clamp(parseInt(s.ends, 10) || 10, 1, MAX_ENDS);
+  const perEnd = [3, 6].includes(+s.perEnd) ? +s.perEnd : 6;
+  const face = s.face === '6ring' ? '6ring' : 'full';
+  const archers = (Array.isArray(s.archers) ? s.archers : []).slice(0, MAX_ARCHERS).map((a, i) => ({
+    id: a.id || uid(),
+    name: String(a.name || `Pemanah ${i + 1}`),
+    club: String(a.club || ''),
+    category: CATEGORIES.includes(a.category) ? a.category : 'Recurve',
+    ends: (Array.isArray(a.ends) ? a.ends : []).slice(0, ends)
+      .map(e => Engine.sortEnd((Array.isArray(e) ? e : []).map(String).filter(Engine.isValid).slice(0, perEnd)))
+  }));
+  if (!archers.length) return null;
+  return {
+    id: s.id || uid(), name: String(s.name || 'Sesi'), date: s.date || today(), location: String(s.location || ''),
+    formatId: FORMATS[s.formatId] ? s.formatId : 'custom', distance: String(s.distance || ''),
+    face, ends, perEnd, archers, createdAt: s.createdAt || Date.now(), updatedAt: s.updatedAt || Date.now(),
+    finished: !!s.finished
+  };
+}
+
+/* =========================================================
+   5) STATE TAMPILAN
+   ========================================================= */
+const state = {
+  view: 'setup',
+  cur: { a: 0, e: 0 },     // pemanah & seri yang sedang diisi
+  slot: null,              // indeks panah yang dipilih untuk dikoreksi
+  mode: 'keys',            // 'keys' | 'target'
+  undo: [],                // tumpukan undo (dalam memori)
+  draft: null,             // draf pengaturan
+  hits: {},                // titik ketukan pada face (visual saja)
+  popKey: null,            // animasi slot yang baru diisi
+  statName: null, statFmt: 'all'
+};
+const sessions = () => Store.data.sessions;
+const getSession = id => sessions().find(s => s.id === id);
+const active = () => getSession(Store.data.activeId);
+
+function touch(s) {
+  s.updatedAt = Date.now();
+  s.finished = Engine.progress(s) >= 1;
+  Store.save();
+}
+function getEnd(s, a, e) { return (s.archers[a] && s.archers[a].ends[e]) || []; }
+function setEnd(archer, e, arr) {
+  while (archer.ends.length <= e) archer.ends.push([]);
+  archer.ends[e] = arr;
+}
+function firstIncomplete(s) {
+  for (let e = 0; e < s.ends; e++)
+    for (let a = 0; a < s.archers.length; a++)
+      if (getEnd(s, a, e).length < s.perEnd) return { a, e };
+  return null;
+}
+// Jaga kursor tetap valid (mis. setelah jumlah pemanah/seri berubah)
+function clampCursor(s, keepSlot = false) {
+  state.cur.a = clamp(state.cur.a, 0, s.archers.length - 1);
+  state.cur.e = clamp(state.cur.e, 0, s.ends - 1);
+  if (!keepSlot || (state.slot !== null && state.slot >= getEnd(s, state.cur.a, state.cur.e).length)) state.slot = null;
+}
+
+/* =========================================================
+   6) TOAST, KONFIRMASI, TEMA, WAKE LOCK
+   ========================================================= */
+let toastTimer;
+function toast(msg, ms = 1800) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+function confirmBox(msg, okText = 'Ya, hapus', danger = true) {
+  return new Promise(res => {
+    const m = $('#modal'), ok = $('#modalOk'), cancel = $('#modalCancel');
+    $('#modalMsg').textContent = msg; ok.textContent = okText;
+    ok.className = 'btn ' + (danger ? 'danger' : 'primary');
+    m.classList.remove('hidden'); cancel.focus();
+    const done = v => { m.classList.add('hidden'); ok.onclick = cancel.onclick = m.onclick = null; res(v); };
+    ok.onclick = () => done(true);
+    cancel.onclick = () => done(false);
+    m.onclick = e => { if (e.target === m) done(false); };
+  });
+}
+function applyTheme() {
+  const t = Store.data.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = t;
+  $('#themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+  document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0b0f14' : '#ffffff';
+}
+let wakeLock = null;
+async function updateWakeLock() {
+  try {
+    if (state.view === 'score' && 'wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible') {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => wakeLock = null);
+    } else if (state.view !== 'score' && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) { /* tidak didukung: abaikan */ }
+}
+
+/* =========================================================
+   7) PENGATURAN PERTANDINGAN (draf)
+   ========================================================= */
+function newDraft() {
+  const f = FORMATS[Store.data.lastFormat] ? Store.data.lastFormat : 'outdoor70';
+  const p = FORMATS[f];
+  const last = (Store.data.lastArchers || []).slice(0, MAX_ARCHERS);
+  return {
+    editId: null, formatId: f, distance: p.distance, ends: p.ends, perEnd: p.perEnd, face: p.face,
+    name: '', date: today(), location: '',
+    archers: (last.length ? last : [{ name: '', club: '', category: p.cat || 'Recurve' }])
+      .map(a => ({ id: uid(), name: a.name || '', club: a.club || '', category: a.category || 'Recurve' }))
+  };
+}
+function draftFromSession(s, keepId) {
+  return {
+    editId: keepId ? s.id : null, formatId: s.formatId, distance: s.distance, ends: s.ends, perEnd: s.perEnd, face: s.face,
+    name: s.name, date: keepId ? s.date : today(), location: s.location,
+    archers: s.archers.map(a => ({ id: keepId ? a.id : uid(), name: a.name, club: a.club, category: a.category }))
+  };
+}
+
+function miniFaceSVG(type) {
+  if (type === '6ring') {
+    return `<svg viewBox="-50 -50 100 100" aria-hidden="true">
+      <circle r="46" fill="#00B4E4" stroke="#1d1d1f" stroke-width="3"/>
+      <circle r="31" fill="#F65058"/>
+      <circle r="16" fill="#FFE552"/>
+      <circle r="5" fill="#1d1d1f"/>
+    </svg>`;
+  }
+  return `<svg viewBox="-50 -50 100 100" aria-hidden="true">
+    <circle r="46" fill="#ffffff" stroke="#1d1d1f" stroke-width="3"/>
+    <circle r="37" fill="#1d1d1f"/>
+    <circle r="28" fill="#00B4E4"/>
+    <circle r="19" fill="#F65058"/>
+    <circle r="10" fill="#FFE552"/>
+    <circle r="3.5" fill="#1d1d1f"/>
+  </svg>`;
+}
+
+// Ilustrasi Background Khas Panahan: Target World Archery, Busur Recurve, Lintasan Panah & Lapangan
+function archeryBgSVG() {
+  return `<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="archSky" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="var(--accent)" stop-opacity=".14"/>
+        <stop offset="50%" stop-color="#00B4E4" stop-opacity=".09"/>
+        <stop offset="100%" stop-color="#FFE552" stop-opacity=".14"/>
+      </linearGradient>
+      <radialGradient id="goldAura" cx="82%" cy="24%" r="48%">
+        <stop offset="0%" stop-color="#FFE552" stop-opacity=".34"/>
+        <stop offset="45%" stop-color="#F65058" stop-opacity=".14"/>
+        <stop offset="100%" stop-color="#00B4E4" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <!-- Gradasi Dasar & Aura Bullseye -->
+    <rect width="800" height="1000" fill="url(#archSky)"/>
+    <circle cx="650" cy="240" r="380" fill="url(#goldAura)"/>
+
+    <!-- Grid Bidikan / Sight Reticle Teknis Samar -->
+    <g stroke="var(--accent)" stroke-width="1" opacity=".12">
+      <line x1="0" y1="240" x2="800" y2="240" stroke-dasharray="8 8"/>
+      <line x1="650" y1="0" x2="650" y2="1000" stroke-dasharray="8 8"/>
+      <line x1="0" y1="680" x2="800" y2="680" stroke-dasharray="6 10"/>
+      <line x1="140" y1="0" x2="140" y2="1000" stroke-dasharray="6 10"/>
+    </g>
+
+    <!-- TARGET FACE WORLD ARCHERY RAKSASA (Kanan Atas) -->
+    <g transform="translate(650, 240)" opacity=".28">
+      <circle r="240" fill="#ffffff" stroke="var(--text)" stroke-width="3"/>
+      <circle r="192" fill="#1d1d1f" fill-opacity=".85"/>
+      <circle r="144" fill="#00B4E4"/>
+      <circle r="96" fill="#F65058"/>
+      <circle r="48" fill="#FFE552" stroke="#b89d00" stroke-width="2.5"/>
+      <circle r="20" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-dasharray="4 3"/>
+      <path d="M-10 0H10M0 -10V10" stroke="#1d1d1f" stroke-width="2.5"/>
+    </g>
+
+    <!-- TARGET RING GEOMETRIS KEDUA (Kiri Bawah) -->
+    <g transform="translate(120, 720)" opacity=".22">
+      <circle r="190" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="16 10"/>
+      <circle r="145" stroke="#00B4E4" stroke-width="6"/>
+      <circle r="100" stroke="#F65058" stroke-width="8"/>
+      <circle r="55" fill="#FFE552" fill-opacity=".4" stroke="#d49b00" stroke-width="5"/>
+      <path d="M-14 0H14M0 -14V14" stroke="var(--text)" stroke-width="2.5"/>
+    </g>
+
+    <!-- BUSUR RECURVE & ANAK PANAH MENYILANG (Emblem Tengah) -->
+    <g transform="translate(400, 490)" opacity=".22">
+      <!-- Busur Recurve Melengkung -->
+      <path d="M-110 -185 C-165 -140, -170 -65, -120 0 C-170 65, -165 140, -110 185"
+        stroke="var(--accent)" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M-110 -185 C-124 -202, -104 -218, -88 -204 M-110 185 C-124 202, -104 218, -88 204"
+        stroke="#F65058" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <!-- Riser / Sight Busur -->
+      <rect x="-128" y="-36" width="14" height="72" rx="6" fill="#00B4E4"/>
+      <!-- Tali Busur -->
+      <polyline points="-96,-200 -20,0 -96,200" stroke="var(--text)" stroke-width="2.5" opacity=".7"/>
+    </g>
+
+    <!-- LINTASAN PARABOLA & ANAK PANAH MELESAT MENUJU X-RING -->
+    <path d="M-40 640 Q 260 320 638 244" stroke="var(--accent)" stroke-width="3" stroke-dasharray="10 8" opacity=".28"/>
+    <path d="M-20 790 Q 310 470 644 252" stroke="#F65058" stroke-width="2.5" stroke-dasharray="8 10" opacity=".24"/>
+
+    <!-- Anak Panah 1 (Menancap di Bullseye Kanan Atas) -->
+    <g transform="translate(650, 240) rotate(-18)" opacity=".42">
+      <line x1="-135" y1="0" x2="0" y2="0" stroke="var(--text)" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="8,0 -14,-7 -10,0 -14,7" fill="var(--accent)"/>
+      <polygon points="-130,0 -145,-10 -122,-10 -112,0" fill="#F65058"/>
+      <polygon points="-130,0 -145,10 -122,10 -112,0" fill="#FFE552"/>
+    </g>
+
+    <!-- Anak Panah 2 (Sedang Melesat di Lintasan Tengah) -->
+    <g transform="translate(290, 415) rotate(-25)" opacity=".32">
+      <line x1="-110" y1="0" x2="20" y2="0" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round"/>
+      <polygon points="34,0 14,-7 18,0 14,7" fill="#F65058"/>
+      <polygon points="-104,0 -118,-9 -98,-9 -88,0" fill="#00B4E4"/>
+      <polygon points="-104,0 -118,9 -98,9 -88,0" fill="#FFE552"/>
+    </g>
+
+    <!-- Siluet Lapangan Panahan & Tripod Bantalan Target di Bawah -->
+    <path d="M-40 900 Q 240 845 520 885 T 840 865 L 840 1020 L -40 1020 Z" fill="#0a7a35" opacity=".12"/>
+    <!-- Tripod Target Stand 1 -->
+    <g transform="translate(610, 770)" opacity=".22">
+      <line x1="30" y1="20" x2="8" y2="115" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+      <line x1="30" y1="20" x2="52" y2="115" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+      <line x1="30" y1="20" x2="30" y2="110" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="30" cy="36" r="28" fill="#ffffff" stroke="var(--text)" stroke-width="2.5"/>
+      <circle cx="30" cy="36" r="21" fill="#1d1d1f"/>
+      <circle cx="30" cy="36" r="15" fill="#00B4E4"/>
+      <circle cx="30" cy="36" r="9" fill="#F65058"/>
+      <circle cx="30" cy="36" r="4" fill="#FFE552"/>
+    </g>
+  </svg>`;
+}
+
+function renderSetup() {
+  const d = state.draft, editing = !!d.editId, n = d.archers.length;
+  const totalArrows = clamp(d.ends, 1, MAX_ENDS) * d.perEnd;
+  const maxScore = totalArrows * 10;
+  const fmtName = FORMATS[d.formatId] ? FORMATS[d.formatId].label : 'Custom';
+  return `<section class="view setup-view">
+  <div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
+  <div class="setup-hero">
+    <svg class="setup-hero-bg" viewBox="-100 -100 200 200" aria-hidden="true">
+      <circle r="92" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="28 14"/>
+      <circle r="66" fill="none" stroke="#fff" stroke-width="8"/>
+      <circle r="40" fill="none" stroke="#FFE552" stroke-width="8"/>
+      <circle r="14" fill="#FFE552"/>
+    </svg>
+    <div class="setup-hero-top">
+      <div>
+        <h2>${editing ? '⚙️ Ubah Pengaturan' : '🏹 Pertandingan Baru'}</h2>
+        <p>${editing ? 'Sesuaikan format atau peserta sesi ini' : 'Siapkan ronde panahan & mulai catat skor'}</p>
+      </div>
+    </div>
+    <div class="hero-badges">
+      <span class="hero-pill gold" id="heroFmt">🎯 ${esc(fmtName)}${d.distance ? ' · ' + esc(d.distance) : ''}</span>
+      <span class="hero-pill" id="heroArrows">🏹 ${d.ends} seri × ${d.perEnd} = ${totalArrows} panah</span>
+      <span class="hero-pill" id="heroMax">🏆 Maks ${maxScore} poin</span>
+      <span class="hero-pill">👥 ${n} pemanah</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-ico">🎯</span>Format & Ronde</div>
+      <span class="sec-badge">${esc(fmtName)}</span>
+    </div>
+    <div class="fmt-grid">${Object.entries(FORMATS).map(([id, f]) =>
+      `<button class="fmt ${d.formatId === id ? 'on' : ''} ${id === 'custom' ? 'full-span' : ''}" data-act="fmt" data-id="${id}">
+        <span class="fmt-ico" aria-hidden="true">${f.icon}</span>
+        <span class="fmt-body"><b>${f.label}</b><small>${f.desc}</small></span>
+        <span class="fmt-check" aria-hidden="true">✓</span>
+      </button>`).join('')}
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>📏 Jarak Tembak</span><input data-field="distance" value="${esc(d.distance)}" placeholder="mis. 70 m / 18 m" maxlength="12"></label>
+      <div class="fld"><span>🏹 Panah per Seri</span>
+        <div class="seg">${[3, 6].map(k => `<button data-act="per" data-n="${k}" class="${d.perEnd === k ? 'on' : ''}">${k} Panah</button>`).join('')}</div>
+      </div>
+      <div class="fld"><span>🔄 Jumlah Seri</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-act="step-ends" data-d="-1" aria-label="Kurangi seri">−</button>
+          <input type="number" inputmode="numeric" min="1" max="${MAX_ENDS}" data-field="ends" value="${d.ends}" aria-label="Jumlah seri">
+          <button type="button" class="step-btn" data-act="step-ends" data-d="1" aria-label="Tambah seri">＋</button>
+        </div>
+      </div>
+      <label class="fld"><span>🔢 Total Anak Panah</span><input type="number" inputmode="numeric" min="${d.perEnd}" step="${d.perEnd}" data-field="total" value="${totalArrows}"></label>
+      <div class="fld" style="grid-column:1/-1"><span>⭕ Jenis Face Target</span>
+        <div class="face-grid">
+          <button type="button" class="face-opt ${d.face === 'full' ? 'on' : ''}" data-act="face" data-v="full">
+            ${miniFaceSVG('full')}
+            <div><b>10 Ring Penuh</b><small>Nilai 1 sampai X</small></div>
+          </button>
+          <button type="button" class="face-opt ${d.face === '6ring' ? 'on' : ''}" data-act="face" data-v="6ring">
+            ${miniFaceSVG('6ring')}
+            <div><b>6 Ring / Spot</b><small>Nilai 5 sampai X</small></div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-ico">👥</span>Daftar Pemanah</div>
+      <span class="sec-badge">${n} / ${MAX_ARCHERS}</span>
+    </div>
+    <div class="archer-list">
+    ${d.archers.map((a, i) => `
+    <div class="archer-card">
+      <div class="archer-head">
+        <div class="archer-num ${ARCHER_COLORS[i % ARCHER_COLORS.length]}">${i + 1}</div>
+        <input class="inp" data-afield="name" data-idx="${i}" value="${esc(a.name)}" placeholder="Nama pemanah ${i + 1}" maxlength="40" autocomplete="off">
+        <button class="rm-btn" data-act="rm-archer" data-idx="${i}" ${n <= 1 ? 'disabled' : ''} aria-label="Hapus pemanah">✕</button>
+      </div>
+      <div class="archer-sub">
+        <input class="inp" data-afield="club" data-idx="${i}" value="${esc(a.club)}" placeholder="🛡️ Klub / Kontingen (opsional)" maxlength="40">
+        <div class="cat-pills" role="group" aria-label="Kategori busur pemanah ${i + 1}">
+          ${CATEGORIES.map(c => `<button type="button" class="cat-pill ${a.category === c ? 'on' : ''}" data-act="cat" data-idx="${i}" data-cat="${c}"><span>${CAT_ICONS[c]}</span>${c}</button>`).join('')}
+        </div>
+      </div>
+    </div>`).join('')}
+    </div>
+    <button class="btn wide add-archer-btn" data-act="add-archer" ${n >= MAX_ARCHERS ? 'disabled' : ''}>＋ Tambah Pemanah Baru</button>
+  </div>
+
+  <details class="card" ${editing || d.name || d.location ? 'open' : ''}>
+    <summary><span class="sec-title"><span class="sec-ico">📝</span>Info Acara & Lokasi <span class="small muted" style="font-weight:500">(opsional)</span></span></summary>
+    <div class="grid2" style="margin-top:12px">
+      <label class="fld" style="grid-column:1/-1"><span>🏷️ Nama Acara / Sesi</span><input data-field="name" value="${esc(d.name)}" placeholder="Latihan ${fmtDate(d.date)}" maxlength="60"></label>
+      <label class="fld"><span>📅 Tanggal</span><input type="date" data-field="date" value="${esc(d.date)}"></label>
+      <label class="fld"><span>📍 Lokasi Lapangan</span><input data-field="location" value="${esc(d.location)}" placeholder="Mis. Lapangan Panahan Senayan" maxlength="60"></label>
+    </div>
+  </details>
+
+  <button class="btn xl wide start-btn" data-act="start">${editing ? '💾 Simpan Perubahan' : '🏹 Mulai Pertandingan Sekarang'}</button>
+  ${editing ? '<button class="btn ghost wide" style="margin-top:10px" data-act="cancel-edit">Batal</button>' : ''}
+  </section>`;
+}
+
+// Terapkan preset format ke draf
+function chooseFormat(id) {
+  const d = state.draft, p = FORMATS[id], prevCat = FORMATS[d.formatId] && FORMATS[d.formatId].cat;
+  d.formatId = id;
+  if (id !== 'custom') {
+    Object.assign(d, { distance: p.distance, ends: p.ends, perEnd: p.perEnd, face: p.face });
+    if (!d.editId) d.archers.forEach(a => { if (a.category === prevCat) a.category = p.cat; });
+  }
+  render();
+}
+
+// Simpan draf → buat sesi baru atau terapkan perubahan
+async function commitSetup() {
+  const d = state.draft;
+  d.ends = clamp(parseInt(d.ends, 10) || 1, 1, MAX_ENDS);
+  d.perEnd = d.perEnd === 3 ? 3 : 6;
+  d.distance = String(d.distance || '').trim();
+  const p = FORMATS[d.formatId];
+  // Preset yang diubah otomatis menjadi Custom
+  if (d.formatId !== 'custom' && (p.ends !== d.ends || p.perEnd !== d.perEnd || p.face !== d.face || p.distance !== d.distance)) d.formatId = 'custom';
+  const archers = d.archers.map((a, i) => ({ ...a, name: a.name.trim() || `Pemanah ${i + 1}`, club: a.club.trim() }));
+  const meta = {
+    name: d.name.trim() || `Latihan ${fmtDate(d.date || today())}`, date: d.date || today(), location: d.location.trim(),
+    formatId: d.formatId, distance: d.distance, ends: d.ends, perEnd: d.perEnd, face: d.face
+  };
+
+  Store.data.lastFormat = d.formatId;
+  Store.data.lastArchers = archers.map(a => ({ name: a.name, club: a.club, category: a.category }));
+
+  if (!d.editId) {
+    const s = { id: uid(), ...meta, archers: archers.map(a => ({ ...a, ends: [] })), createdAt: Date.now(), updatedAt: Date.now(), finished: false };
+    sessions().push(s);
+    Store.data.activeId = s.id;
+    state.cur = { a: 0, e: 0 }; state.slot = null; state.undo = []; state.hits = {};
+    Store.save();
+    go('score');
+    toast('Selamat bertanding! 🎯');
+    return;
+  }
+
+  // ---- Mode edit: tangani perubahan di tengah pertandingan ----
+  const s = getSession(d.editId);
+  if (!s) { toast('Sesi tidak ditemukan'); return go('history'); }
+  const keep = new Set(archers.map(a => a.id));
+  const warn = [];
+  const removed = s.archers.filter(a => !keep.has(a.id) && a.ends.some(e => e && e.length));
+  if (removed.length) warn.push(`Menghapus ${removed.map(a => a.name).join(', ')} beserta skornya`);
+  if (d.ends < s.ends && s.archers.some(a => a.ends.slice(d.ends).some(e => e && e.length)))
+    warn.push(`Menghapus skor di seri ${d.ends + 1}–${s.ends}`);
+  if (d.perEnd < s.perEnd && s.archers.some(a => a.ends.some(e => e && e.length > d.perEnd)))
+    warn.push(`Memotong seri menjadi ${d.perEnd} panah (nilai terendah dibuang)`);
+  const allowed = Engine.allowedValues(d.face);
+  if (s.archers.some(a => a.ends.some(e => e && e.some(v => !allowed.includes(v)))))
+    warn.push('Mengubah nilai 1–4 menjadi M (face 6 ring)');
+  if (warn.length && !(await confirmBox('Perubahan ini akan:\n• ' + warn.join('\n• ') + '\n\nLanjutkan?', 'Ya, terapkan'))) return;
+
+  const old = Object.fromEntries(s.archers.map(a => [a.id, a]));
+  s.archers = archers.map(a => ({
+    id: a.id, name: a.name, club: a.club, category: a.category,
+    ends: (old[a.id] ? old[a.id].ends : []).slice(0, d.ends)
+      .map(e => Engine.sortEnd((e || []).map(v => allowed.includes(v) ? v : 'M')).slice(0, d.perEnd))
+  }));
+  Object.assign(s, meta);
+  touch(s);
+  clampCursor(s); state.undo = []; state.hits = {};
+  state.draft = null;
+  go('score');
+  toast('Pengaturan disimpan ✔');
+}
+
+/* =========================================================
+   8) LAYAR INPUT SKOR
+   ========================================================= */
+function emptyState(msg) {
+  return `<section class="view"><div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
+    <div class="card empty"><div class="ico">🏹</div><p>${msg}</p>
+    <button class="btn xl wide start-btn" data-act="nav" data-view="setup">🏹 Mulai Pertandingan Baru</button></div></section>`;
+}
+const hitKey = (s, a, e) => `${s.id}|${s.archers[a].id}|${e}`;
+
+function renderScore() {
+  const s = active();
+  if (!s) return emptyState('Belum ada pertandingan aktif.');
+  clampCursor(s, true);
+  const { a, e } = state.cur, archer = s.archers[a], end = getEnd(s, a, e);
+  const st = Engine.archerStats(archer, s), pct = Math.round(Engine.progress(s) * 100);
+  const allowed = Engine.allowedValues(s.face);
+  const slots = Array.from({ length: s.perEnd }, (_, i) => {
+    const v = end[i];
+    return `<button class="v slot ${v ? valClass(v) : 'v-empty'} ${state.slot === i ? 'sel' : ''}"
+      data-act="slot" data-i="${i}" aria-label="Panah ${i + 1}: ${v || 'kosong'}">${v ? esc(v) : i + 1}</button>`;
+  }).join('');
+
+  const keypad = `<div class="keypad">${Engine.VALUES.map(v => {
+    const on = allowed.includes(v);
+    return `<button class="key ${valClass(v)}" data-act="val" data-v="${v}" ${on ? '' : 'disabled'} aria-label="Nilai ${v}">${v}${v === 'X' ? '<small>10</small>' : v === 'M' ? '<small>miss</small>' : ''}</button>`;
+  }).join('')}</div>`;
+
+  return `<section class="view">
+  <div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
+  ${s.finished ? `<div class="finish">🏁 Pertandingan selesai! <button class="btn sm" style="margin-left:8px" data-act="nav" data-view="board">Lihat hasil</button></div>` : ''}
+  <div class="row" style="justify-content:space-between">
+    <div style="flex:1"><div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div></div>
+    <b class="small">${pct}%</b>
+    <button class="btn sm" data-act="edit-settings" aria-label="Ubah pengaturan">⚙️ Atur</button>
+  </div>
+
+  <div class="tabs">${s.archers.map((ar, i) => {
+    const t = Engine.archerStats(ar, s); const full = getEnd(s, i, e).length >= s.perEnd;
+    return `<button class="tab ${i === a ? 'on' : ''}" data-act="archer" data-i="${i}"><b>${esc(ar.name)}</b><small>${t.total} ${full ? '✓' : ''}</small></button>`;
+  }).join('')}</div>
+
+  <div class="card" style="padding:10px 12px">
+    <div class="end-nav">
+      <button class="icon-btn" data-act="end-prev" ${e <= 0 ? 'disabled' : ''} aria-label="Seri sebelumnya">‹</button>
+      <div class="mid"><b>Seri ${e + 1}</b> <span class="muted">/ ${s.ends}</span><div class="small muted">${esc(archer.name)} · ${esc(archer.category)}</div></div>
+      <button class="icon-btn" data-act="end-next" ${e >= s.ends - 1 ? 'disabled' : ''} aria-label="Seri berikutnya">›</button>
+    </div>
+    <div class="slots">${slots}</div>
+    <div class="hint">${state.slot !== null ? `✏️ Koreksi panah ke-${state.slot + 1}: pilih nilai baru` : end.length >= s.perEnd ? 'Seri lengkap — ketuk panah untuk koreksi' : ''}</div>
+    <div class="end-sum">
+      <div><b>${Engine.endTotal(end)}</b>Seri</div>
+      <div><b>${st.total}</b>Total</div>
+      <div><b>${fmtAvg(st.avg)}</b>Rata²</div>
+      <div><b>${st.tens}</b>10+X</div>
+      <div><b>${st.xs}</b>X</div>
+    </div>
+  </div>
+
+  <div class="seg" style="margin-bottom:4px">
+    <button data-act="mode" data-m="keys" class="${state.mode === 'keys' ? 'on' : ''}">🔢 Tombol</button>
+    <button data-act="mode" data-m="target" class="${state.mode === 'target' ? 'on' : ''}">🎯 Face target</button>
+  </div>
+  ${state.mode === 'keys' ? keypad : `<div class="target-wrap">${targetSVG(s.face, state.hits[hitKey(s, a, e)] || [])}
+     <div class="small muted">Ketuk posisi panah · di luar lingkaran = M</div></div>`}
+
+  <div class="actions">
+    <button class="btn" data-act="undo" ${state.undo.some(u => u.sid === s.id) ? '' : 'disabled'}>↶ Undo</button>
+    <button class="btn" data-act="del">${state.slot !== null ? '🗑 Hapus' : '🗑 Kosongkan'}</button>
+    <button class="btn primary" data-act="next">Lanjut ›</button>
+  </div>
+
+  <details class="card" style="margin-top:12px">
+    <summary>📄 Semua seri — ${esc(archer.name)}</summary>
+    <div class="table-wrap" style="margin-top:8px">${endsTable(s, a, true)}</div>
+  </details>
+  </section>`;
+}
+
+// Gambar face target SVG (warna standar World Archery)
+function targetSVG(face, hits) {
+  const rings = face === '6ring' ? [5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const fill = { 1: '#fff', 2: '#fff', 3: '#1d1d1f', 4: '#1d1d1f', 5: '#00B4E4', 6: '#00B4E4', 7: '#F65058', 8: '#F65058', 9: '#FFE552', 10: '#FFE552' };
+  const n = rings.length, xr = face === '6ring' ? 100 / 12 : 5;
+  let g = rings.map((v, i) => {
+    const r = 100 * (n - i) / n;
+    return `<circle r="${r}" fill="${fill[v]}" stroke="${v === 3 || v === 4 ? '#fff' : '#000'}" stroke-width="0.6"/>`;
+  }).join('');
+  g += `<circle r="${xr}" fill="none" stroke="#000" stroke-width="0.4"/><path d="M-1.5 0H1.5M0 -1.5V1.5" stroke="#000" stroke-width="0.4"/>`;
+  g += hits.map(h => `<circle cx="${h.x}" cy="${h.y}" r="3" fill="#22e06b" stroke="#000" stroke-width="1"/>`).join('');
+  return `<svg id="target" viewBox="-104 -104 208 208" data-act="target" role="img" aria-label="Face target, ketuk untuk memasukkan skor">${g}</svg>`;
+}
+
+// Tabel seri untuk satu pemanah (dipakai di layar skor & papan)
+function endsTable(s, a, compact = false) {
+  const archer = s.archers[a], st = Engine.archerStats(archer, s);
+  const head = Array.from({ length: s.perEnd }, (_, i) => `<th>${i + 1}</th>`).join('');
+  const rows = Array.from({ length: s.ends }, (_, e) => {
+    const end = getEnd(s, a, e);
+    const tens = end.filter(v => v === 'X' || v === '10').length, xs = end.filter(v => v === 'X').length;
+    const cur = state.view === 'score' && state.cur.a === a && state.cur.e === e;
+    return `<tr class="click ${cur ? 'cur' : ''}" data-act="goto-end" data-a="${a}" data-e="${e}">
+      <td class="sticky-col"><b>${e + 1}</b></td>
+      ${Array.from({ length: s.perEnd }, (_, i) => `<td>${chip(end[i])}</td>`).join('')}
+      <td><b>${end.length ? Engine.endTotal(end) : '–'}</b></td><td>${end.length ? st.cumulative[e] : '–'}</td>
+      ${compact ? '' : `<td>${end.length ? tens : ''}</td><td>${end.length ? xs : ''}</td>`}</tr>`;
+  }).join('');
+  return `<table><thead><tr><th class="sticky-col">Seri</th>${head}<th>Jml</th><th>Kum</th>${compact ? '' : '<th>10+X</th><th>X</th>'}</tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><td class="sticky-col">Total</td><td colspan="${s.perEnd}" class="l">${st.arrows}/${st.maxArrows} panah · rata² ${fmtAvg(st.avg)}</td>
+    <td colspan="2" class="big">${st.total}</td>${compact ? '' : `<td>${st.tens}</td><td>${st.xs}</td>`}</tr></tfoot></table>`;
+}
+
+// ---- Aksi input skor ----
+function pushUndo(s, a, e, prev) {
+  state.undo.push({ sid: s.id, aid: s.archers[a].id, e, prev: prev.slice() });
+  if (state.undo.length > 200) state.undo.shift();
+}
+function pressValue(v, hit) {
+  const s = active(); if (!s) return;
+  if (!Engine.allowedValues(s.face).includes(v)) { toast('Nilai tidak berlaku untuk face ini'); return; }
+  const { a, e } = state.cur, archer = s.archers[a], end = getEnd(s, a, e);
+  const correcting = state.slot !== null;
+  const res = Engine.applyArrow(end, v, s.perEnd, state.slot);
+  if (!res.ok) { vibrate([30, 40, 30]); toast(res.reason === 'full' ? 'Seri penuh — ketuk panah untuk koreksi atau tekan Lanjut' : 'Input tidak valid'); return; }
+  pushUndo(s, a, e, end);
+  setEnd(archer, e, res.end);
+  const k = hitKey(s, a, e);
+  if (hit) (state.hits[k] = state.hits[k] || []).push(hit); else delete state.hits[k];
+  state.slot = null;
+  vibrate(12);
+  touch(s);
+  if (!correcting && res.end.length === s.perEnd) advance(s, `${archer.name} · Seri ${e + 1}: ${Engine.endTotal(res.end)}`);
+  else render();
+}
+// Pindah ke pemanah/seri berikutnya setelah seri penuh
+function advance(s, msg) {
+  let { a, e } = state.cur;
+  if (a < s.archers.length - 1) a++; else { a = 0; e++; }
+  if (e >= s.ends || getEnd(s, a, e).length >= s.perEnd) {
+    const nx = firstIncomplete(s);
+    if (!nx) { render(); toast((msg ? msg + ' · ' : '') + '🏁 Pertandingan selesai!', 2600); return; }
+    ({ a, e } = nx);
+  }
+  state.cur = { a, e }; state.slot = null;
+  render();
+  toast(`${msg ? msg + ' → ' : ''}${s.archers[a].name}, seri ${e + 1}`);
+}
+function doUndo() {
+  const s = active(); if (!s) return;
+  let idx = -1;
+  for (let i = state.undo.length - 1; i >= 0; i--) if (state.undo[i].sid === s.id) { idx = i; break; }
+  if (idx < 0) return toast('Tidak ada yang bisa dibatalkan');
+  const u = state.undo.splice(idx, 1)[0];
+  const a = s.archers.findIndex(x => x.id === u.aid);
+  if (a < 0) return toast('Pemanah sudah dihapus');
+  setEnd(s.archers[a], u.e, u.prev);
+  delete state.hits[hitKey(s, a, u.e)];
+  state.cur = { a, e: u.e }; state.slot = null;
+  touch(s); render(); toast('↶ Dibatalkan');
+}
+async function doDelete() {
+  const s = active(); if (!s) return;
+  const { a, e } = state.cur, archer = s.archers[a], end = getEnd(s, a, e);
+  if (state.slot !== null) {
+    pushUndo(s, a, e, end);
+    setEnd(archer, e, end.filter((_, i) => i !== state.slot));
+    state.slot = null;
+  } else {
+    if (!end.length) return toast('Seri ini masih kosong');
+    if (!(await confirmBox(`Kosongkan seri ${e + 1} milik ${archer.name}?\n(Bisa dibatalkan dengan Undo)`, 'Ya, kosongkan'))) return;
+    pushUndo(s, a, e, end);
+    setEnd(archer, e, []);
+  }
+  delete state.hits[hitKey(s, a, e)];
+  touch(s); render();
+}
+function onTargetTap(ev, svg) {
+  const r = svg.getBoundingClientRect(), k = 208 / r.width;
+  const x = (ev.clientX - r.left) * k - 104, y = (ev.clientY - r.top) * k - 104;
+  const s = active(); if (!s) return;
+  const v = Engine.ringFromRadius(Math.hypot(x, y) / 100, s.face);
+  pressValue(v, v === 'M' ? null : { x: +x.toFixed(1), y: +y.toFixed(1) });
+}
+
+/* =========================================================
+   9) PAPAN SKOR & KLASEMEN
+   ========================================================= */
+function renderBoard() {
+  const s = active();
+  if (!s) return emptyState('Belum ada pertandingan untuk ditampilkan.');
+  const rk = Engine.ranking(s.archers, s), pct = Math.round(Engine.progress(s) * 100);
+  return `<section class="view">
+  <div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
+  <div class="setup-hero">
+    <svg class="setup-hero-bg" viewBox="-100 -100 200 200" aria-hidden="true">
+      <circle r="92" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="28 14"/>
+      <circle r="66" fill="none" stroke="#fff" stroke-width="8"/>
+      <circle r="40" fill="none" stroke="#FFE552" stroke-width="8"/>
+      <circle r="14" fill="#FFE552"/>
+    </svg>
+    <div class="setup-hero-top">
+      <div>
+        <h2>📋 ${esc(s.name)}</h2>
+        <p>📅 ${fmtDate(s.date)}${s.location ? ' · 📍 ' + esc(s.location) : ''}</p>
+      </div>
+      <span class="hero-pill ${s.finished ? 'gold' : ''}">${s.finished ? '🏁 Selesai' : '⏳ ' + pct + '%'}</span>
+    </div>
+    <div class="hero-badges">
+      <span class="hero-pill gold">🎯 ${esc(groupLabel(s))} (${s.ends * s.perEnd} panah)</span>
+      <span class="hero-pill">⭕ ${s.face === '6ring' ? 'Face 6 Ring' : 'Face 10 Ring'}</span>
+      ${s.distance ? `<span class="hero-pill">📏 ${esc(s.distance)}</span>` : ''}
+    </div>
+    <div class="grid3 no-print" style="margin-top:12px;position:relative;z-index:1">
+      <button class="btn sm" data-act="csv">⬇️ CSV</button>
+      <button class="btn sm" data-act="print">🖨️ PDF</button>
+      <button class="btn sm" data-act="copy">💬 Salin WA</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">🏆 Klasemen</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th class="l">Pemanah</th><th>Total</th><th>10+X</th><th>X</th><th>Rata²</th><th>Panah</th></tr></thead>
+      <tbody>${rk.map(r => `<tr class="click" data-act="goto-end" data-a="${r.index}" data-e="${Math.min(s.ends - 1, Math.floor(r.stats.arrows / s.perEnd))}">
+        <td><span class="rank r${r.rank}">${r.rank}</span></td>
+        <td class="l"><b>${esc(r.archer.name)}</b><div class="small muted">${esc([r.archer.club, r.archer.category].filter(Boolean).join(' · '))}</div></td>
+        <td class="big">${r.stats.total}</td><td>${r.stats.tens}</td><td>${r.stats.xs}</td><td>${fmtAvg(r.stats.avg)}</td>
+        <td class="small">${r.stats.arrows}/${r.stats.maxArrows}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <div class="small muted" style="margin-top:6px">Tie-break: total → jumlah 10+X → jumlah X. Ketuk baris untuk mengedit.</div>
+  </div>
+
+  ${rk.map(r => `<div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div><span class="rank r${r.rank}">${r.rank}</span> <b>${esc(r.archer.name)}</b> <span class="small muted">${esc([r.archer.club, r.archer.category].filter(Boolean).join(' · '))}</span></div>
+      <span class="big">${r.stats.total}</span>
+    </div>
+    <div class="table-wrap">${endsTable(s, r.index)}</div>
+    <div class="small muted no-print" style="margin-top:6px">Ketuk seri untuk koreksi skor.</div>
+  </div>`).join('')}
+  </section>`;
+}
+
+/* =========================================================
+   10) RIWAYAT
+   ========================================================= */
+function renderHistory() {
+  const list = sessions().slice().sort((x, y) => (y.date || '').localeCompare(x.date || '') || y.createdAt - x.createdAt);
+  return `<section class="view">
+  <div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
+  <div class="setup-hero">
+    <svg class="setup-hero-bg" viewBox="-100 -100 200 200" aria-hidden="true">
+      <circle r="92" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="28 14"/>
+      <circle r="66" fill="none" stroke="#fff" stroke-width="8"/>
+      <circle r="40" fill="none" stroke="#FFE552" stroke-width="8"/>
+      <circle r="14" fill="#FFE552"/>
+    </svg>
+    <div class="setup-hero-top">
+      <div>
+        <h2>🗂️ Riwayat Pertandingan</h2>
+        <p>Arsip sesi latihan & kejuaraan panahan Anda</p>
+      </div>
+      <span class="hero-pill gold">${list.length} Sesi</span>
+    </div>
+  </div>
+  ${list.length ? list.map(s => {
+    const rk = Engine.ranking(s.archers, s), pct = Math.round(Engine.progress(s) * 100);
+    const isActive = s.id === Store.data.activeId;
+    return `<div class="card list-item">
+      <div class="top"><div><b>${esc(s.name)}</b> ${isActive ? '<span class="badge">aktif</span>' : ''}
+        <div class="small muted">📅 ${fmtDate(s.date)}${s.location ? ' · 📍 ' + esc(s.location) : ''} · ${esc(groupLabel(s))}</div></div>
+        <span class="badge ${s.finished ? 'ok' : ''}">${s.finished ? 'Selesai' : pct + '%'}</span></div>
+      <div class="small">${rk.slice(0, 3).map(r => `${r.rank}. ${esc(r.archer.name)} <b>${r.stats.total}</b>`).join(' &nbsp; ')}${s.archers.length > 3 ? ` <span class="muted">+${s.archers.length - 3}</span>` : ''}</div>
+      <div class="grid2">
+        <button class="btn sm primary" data-act="h-open" data-id="${s.id}">✏️ Buka / Edit</button>
+        <button class="btn sm" data-act="h-board" data-id="${s.id}">📋 Papan</button>
+        <button class="btn sm" data-act="h-dup" data-id="${s.id}">⧉ Ulangi format</button>
+        <button class="btn sm" data-act="h-del" data-id="${s.id}" style="color:var(--danger)">🗑 Hapus</button>
+      </div></div>`;
+  }).join('') : `<div class="card empty"><div class="ico">📭</div><p>Belum ada sesi tersimpan.</p></div>`}
+  <div class="card">
+    <div class="label">Cadangan data</div>
+    <div class="grid2">
+      <button class="btn sm" data-act="backup" ${list.length ? '' : 'disabled'}>💾 Ekspor JSON</button>
+      <button class="btn sm" data-act="restore">📂 Impor JSON</button>
+    </div>
+    <p class="small muted">Data tersimpan di browser HP ini. Ekspor berkala agar aman jika data browser dihapus.</p>
+  </div></section>`;
+}
+
+/* =========================================================
+   11) STATISTIK
+   ========================================================= */
+function renderStats() {
+  // Kumpulkan nama unik pemanah dari semua sesi
+  const names = new Map();
+  sessions().forEach(s => s.archers.forEach(a => { const k = normName(a.name); if (k) names.set(k, a.name); }));
+  if (!names.size) return `<section class="view"><div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div><div class="card empty"><div class="ico">📈</div><p>Statistik muncul setelah ada sesi tersimpan.</p></div></section>`;
+  if (!state.statName || !names.has(state.statName)) {
+    const last = (Store.data.lastArchers || [])[0];
+    state.statName = last && names.has(normName(last.name)) ? normName(last.name) : names.keys().next().value;
+  }
+  // Semua entri pemanah terpilih (urut tanggal)
+  const all = [];
+  sessions().slice().sort((x, y) => (x.date || '').localeCompare(y.date || '') || x.createdAt - y.createdAt).forEach(s =>
+    s.archers.forEach(a => { if (normName(a.name) === state.statName) { const st = Engine.archerStats(a, s); if (st.arrows) all.push({ s, a, st }); } }));
+  const groups = new Map(); all.forEach(x => groups.set(groupKey(x.s), groupLabel(x.s)));
+  if (state.statFmt !== 'all' && !groups.has(state.statFmt)) state.statFmt = 'all';
+  const entries = state.statFmt === 'all' ? all : all.filter(x => groupKey(x.s) === state.statFmt);
+
+  // Ringkasan
+  const dist = {}; Engine.VALUES.forEach(v => dist[v] = 0);
+  let arrows = 0, total = 0, tens = 0, xs = 0;
+  entries.forEach(x => { arrows += x.st.arrows; total += x.st.total; tens += x.st.tens; xs += x.st.xs; Engine.VALUES.forEach(v => dist[v] += x.st.dist[v]); });
+
+  // Rekor pribadi per format (hanya sesi lengkap)
+  const pb = new Map();
+  all.forEach(x => {
+    if (!x.st.complete) return;
+    const k = groupKey(x.s), cur = pb.get(k);
+    if (!cur || Engine.compareStats(x.st, cur.st) < 0) pb.set(k, x);
+  });
+
+  const useAvg = state.statFmt === 'all';
+  const trend = entries.slice(-20).map(x => ({ y: useAvg ? +x.st.avg.toFixed(2) : x.st.total, label: fmtDate(x.s.date) }));
+
+  return `<section class="view">
+  <div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
+  <div class="setup-hero">
+    <svg class="setup-hero-bg" viewBox="-100 -100 200 200" aria-hidden="true">
+      <circle r="92" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="28 14"/>
+      <circle r="66" fill="none" stroke="#fff" stroke-width="8"/>
+      <circle r="40" fill="none" stroke="#FFE552" stroke-width="8"/>
+      <circle r="14" fill="#FFE552"/>
+    </svg>
+    <div class="setup-hero-top">
+      <div>
+        <h2>📈 Statistik & Performa</h2>
+        <p>Analisis akurasi, tren skor & rekor pribadi</p>
+      </div>
+      <span class="hero-pill gold">🏹 ${arrows} Panah</span>
+    </div>
+  </div>
+  <div class="card grid2">
+    <label class="fld"><span>Pemanah</span><select data-stat="name">${[...names].map(([k, n]) => `<option value="${esc(k)}" ${k === state.statName ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+    <label class="fld"><span>Format</span><select data-stat="fmt"><option value="all">Semua format</option>${[...groups].map(([k, l]) => `<option value="${esc(k)}" ${k === state.statFmt ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+  </div>
+  <div class="stat-cards">
+    <div class="stat"><b>${entries.length}</b><span>Sesi</span></div>
+    <div class="stat"><b>${arrows}</b><span>Anak panah</span></div>
+    <div class="stat"><b>${fmtAvg(arrows ? total / arrows : 0)}</b><span>Rata²/panah</span></div>
+    <div class="stat"><b>${arrows ? Math.round(tens / arrows * 100) : 0}%</b><span>10+X</span></div>
+    <div class="stat"><b>${xs}</b><span>Jumlah X</span></div>
+  </div>
+  <div class="card"><div class="label">Tren ${useAvg ? 'rata-rata per panah' : 'skor total'} per sesi</div>${lineChart(trend)}</div>
+  <div class="card"><div class="label">Distribusi skor</div>${barChart(dist, arrows)}</div>
+  <div class="card"><div class="label">🏅 Rekor pribadi (sesi lengkap)</div>
+    ${pb.size ? `<div class="table-wrap"><table><thead><tr><th class="l">Format</th><th>Skor</th><th>10+X</th><th>X</th><th class="l">Tanggal</th></tr></thead><tbody>
+      ${[...pb.values()].map(x => `<tr><td class="l">${esc(groupLabel(x.s))}</td><td class="big">${x.st.total}</td><td>${x.st.tens}</td><td>${x.st.xs}</td><td class="l small">${fmtDate(x.s.date)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="muted small">Selesaikan satu sesi penuh untuk mencatat rekor.</p>'}
+  </div></section>`;
+}
+function lineChart(pts) {
+  if (!pts.length) return '<p class="muted small">Belum ada data.</p>';
+  const W = 320, H = 170, P = { l: 34, r: 10, t: 14, b: 26 };
+  const ys = pts.map(p => p.y); let min = Math.min(...ys), max = Math.max(...ys);
+  if (min === max) { min -= 1; max += 1; }
+  const x = i => P.l + (pts.length === 1 ? (W - P.l - P.r) / 2 : i * (W - P.l - P.r) / (pts.length - 1));
+  const y = v => P.t + (1 - (v - min) / (max - min)) * (H - P.t - P.b);
+  const line = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.y).toFixed(1)}`).join(' ');
+  const grid = [min, (min + max) / 2, max].map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l - 4}" y="${y(v) + 3}" text-anchor="end">${+v.toFixed(1)}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik tren skor">${grid}
+    <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.y)}" r="4" fill="var(--accent)"><title>${p.label}: ${p.y}</title></circle>`).join('')}
+    <text x="${P.l}" y="${H - 6}">${esc(pts[0].label)}</text><text x="${W - P.r}" y="${H - 6}" text-anchor="end">${esc(pts[pts.length - 1].label)}</text></svg>`;
+}
+function barChart(dist, n) {
+  if (!n) return '<p class="muted small">Belum ada data.</p>';
+  const vals = Engine.VALUES, W = 320, H = 170, bw = W / vals.length, max = Math.max(...vals.map(v => dist[v]), 1);
+  const col = { 'v-gold': '#FFE552', 'v-red': '#F65058', 'v-blue': '#00B4E4', 'v-black': '#1d1d1f', 'v-white': '#ffffff', 'v-miss': '#7a828c' };
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribusi skor">${vals.map((v, i) => {
+    const h = dist[v] / max * (H - 48), xx = i * bw + 3, yy = H - 20 - h;
+    return `<rect x="${xx}" y="${yy}" width="${bw - 6}" height="${Math.max(h, 1)}" rx="3" fill="${col[valClass(v)]}" stroke="#555" stroke-width="0.6"><title>${v}: ${dist[v]}×</title></rect>
+      <text x="${xx + (bw - 6) / 2}" y="${yy - 4}" text-anchor="middle">${dist[v]}</text>
+      <text x="${xx + (bw - 6) / 2}" y="${H - 6}" text-anchor="middle" style="font-weight:700">${v}</text>`;
+  }).join('')}</svg>`;
+}
+
+/* =========================================================
+   12) EKSPOR & BERBAGI
+   ========================================================= */
+function download(name, content, type) {
+  const blob = new Blob([content], { type }), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sesi';
+function sessionCSV(s) {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, rows = [];
+  rows.push(['Acara', s.name], ['Tanggal', s.date], ['Lokasi', s.location], ['Format', `${groupLabel(s)} (${s.ends * s.perEnd} panah)`], []);
+  rows.push(['Peringkat', 'Nama', 'Klub', 'Kategori', 'Total', '10+X', 'X', 'Rata-rata', 'Panah']);
+  Engine.ranking(s.archers, s).forEach(r => rows.push([r.rank, r.archer.name, r.archer.club, r.archer.category, r.stats.total, r.stats.tens, r.stats.xs, r.stats.avg.toFixed(2), `${r.stats.arrows}/${r.stats.maxArrows}`]));
+  rows.push([], ['Nama', 'Seri', ...Array.from({ length: s.perEnd }, (_, i) => `Panah ${i + 1}`), 'Jumlah Seri', 'Kumulatif', '10+X', 'X']);
+  s.archers.forEach((a, ai) => {
+    const st = Engine.archerStats(a, s);
+    for (let e = 0; e < s.ends; e++) {
+      const end = getEnd(s, ai, e);
+      rows.push([a.name, e + 1, ...Array.from({ length: s.perEnd }, (_, i) => end[i] || ''), end.length ? Engine.endTotal(end) : '', end.length ? st.cumulative[e] : '',
+        end.filter(v => v === 'X' || v === '10').length, end.filter(v => v === 'X').length]);
+    }
+  });
+  return '\uFEFF' + rows.map(r => r.map(q).join(',')).join('\r\n');
+}
+function waText(s) {
+  const rk = Engine.ranking(s.archers, s), medal = ['🥇', '🥈', '🥉'];
+  let t = `🎯 *${s.name}*\n📅 ${fmtDate(s.date)}${s.location ? ' · 📍 ' + s.location : ''}\n🏹 ${groupLabel(s)} (${s.ends * s.perEnd} panah)\n`;
+  if (!s.finished) t += `⏳ Progres ${Math.round(Engine.progress(s) * 100)}%\n`;
+  t += `\n*Klasemen*\n`;
+  rk.forEach(r => {
+    t += `${medal[r.rank - 1] || r.rank + '.'} ${r.archer.name}${r.archer.club ? ' (' + r.archer.club + ')' : ''} — *${r.stats.total}*\n`;
+    t += `    10+X: ${r.stats.tens} · X: ${r.stats.xs} · rata² ${fmtAvg(r.stats.avg)}\n`;
+    t += `    Seri: ${r.stats.endTotals.map(v => v ?? '-').join(' ')}\n`;
+  });
+  return t + `\n_X-Ring (offline)_`;
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove(); return ok;
+  }
+}
+
+/* =========================================================
+   13) RENDER & NAVIGASI
+   ========================================================= */
+function go(view) {
+  state.view = view; state.slot = null;
+  if (view === 'setup' && !state.draft) state.draft = newDraft();
+  render(); window.scrollTo(0, 0); updateWakeLock();
+}
+function render() {
+  const views = { setup: renderSetup, score: renderScore, board: renderBoard, history: renderHistory, stats: renderStats };
+  $('#app').innerHTML = views[state.view]();
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+  const s = active();
+  $('#subtitle').textContent = s ? `${s.name} · ${formatLabel(s)}` : 'Offline · siap di lapangan';
+}
+
+/* =========================================================
+   14) EVENT (delegasi)
+   ========================================================= */
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('[data-act]');
+  if (!t || t.disabled) return;
+  const act = t.dataset.act, s = active();
+  switch (act) {
+    case 'nav':
+      if (t.dataset.view === 'setup') state.draft = newDraft();
+      go(t.dataset.view); break;
+    case 'theme':
+      Store.data.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      Store.save(); applyTheme(); break;
+    // --- Setup ---
+    case 'fmt': chooseFormat(t.dataset.id); break;
+    case 'per': state.draft.perEnd = +t.dataset.n; render(); break;
+    case 'face': state.draft.face = t.dataset.v; render(); break;
+    case 'step-ends':
+      state.draft.ends = clamp((parseInt(state.draft.ends, 10) || 1) + (+t.dataset.d), 1, MAX_ENDS);
+      render(); break;
+    case 'cat':
+      if (state.draft.archers[+t.dataset.idx]) {
+        state.draft.archers[+t.dataset.idx].category = t.dataset.cat;
+        render();
+      } break;
+    case 'add-archer':
+      if (state.draft.archers.length < MAX_ARCHERS) {
+        const cat = FORMATS[state.draft.formatId].cat || (state.draft.archers[state.draft.archers.length - 1] || {}).category || 'Recurve';
+        state.draft.archers.push({ id: uid(), name: '', club: '', category: cat });
+        render();
+        const inputs = document.querySelectorAll('[data-afield="name"]'); inputs[inputs.length - 1].focus();
+      } break;
+    case 'rm-archer': {
+      const d = state.draft, i = +t.dataset.idx;
+      if (d.archers.length <= 1) return;
+      const a = d.archers[i], sess = d.editId && getSession(d.editId);
+      const hasScore = sess && sess.archers.some(x => x.id === a.id && x.ends.some(e => e && e.length));
+      if (hasScore && !(await confirmBox(`${a.name || 'Pemanah ini'} sudah punya skor. Hapus dari daftar?\n(Skor hilang setelah perubahan disimpan)`))) return;
+      d.archers.splice(i, 1); render(); break;
+    }
+    case 'start': commitSetup(); break;
+    case 'cancel-edit': state.draft = null; go(s ? 'score' : 'history'); break;
+    case 'edit-settings': if (s) { state.draft = draftFromSession(s, true); go('setup'); } break;
+    // --- Skor ---
+    case 'val': pressValue(t.dataset.v); break;
+    case 'target': onTargetTap(ev, t); break;
+    case 'slot': {
+      const i = +t.dataset.i, end = getEnd(s, state.cur.a, state.cur.e);
+      state.slot = (i < end.length && state.slot !== i) ? i : null; render(); break;
+    }
+    case 'archer': state.cur.a = +t.dataset.i; state.slot = null; render(); break;
+    case 'end-prev': state.cur.e--; state.slot = null; render(); break;
+    case 'end-next': state.cur.e++; state.slot = null; render(); break;
+    case 'mode': state.mode = t.dataset.m; render(); break;
+    case 'undo': doUndo(); break;
+    case 'del': doDelete(); break;
+    case 'next': if (s) advance(s, ''); break;
+    case 'goto-end': state.cur = { a: +t.dataset.a, e: +t.dataset.e }; go('score'); break;
+    // --- Papan ---
+    case 'csv': if (s) { download(`skor-${slug(s.name)}-${s.date}.csv`, sessionCSV(s), 'text/csv;charset=utf-8'); toast('CSV diunduh ⬇️'); } break;
+    case 'print': setTimeout(() => window.print(), 50); break;
+    case 'copy': if (s) {
+      const text = waText(s);
+      if (await copyText(text)) toast('Hasil disalin — tempel di WhatsApp 💬');
+      else if (navigator.share) navigator.share({ text }).catch(() => {});
+      else toast('Gagal menyalin');
+    } break;
+    // --- Riwayat ---
+    case 'h-open': {
+      const x = getSession(t.dataset.id); if (!x) return;
+      Store.data.activeId = x.id; Store.save();
+      state.cur = firstIncomplete(x) || { a: 0, e: 0 }; go('score'); break;
+    }
+    case 'h-board': Store.data.activeId = t.dataset.id; Store.save(); go('board'); break;
+    case 'h-dup': { const x = getSession(t.dataset.id); if (x) { state.draft = draftFromSession(x, false); state.draft.name = ''; go('setup'); } break; }
+    case 'h-del': {
+      const x = getSession(t.dataset.id); if (!x) return;
+      if (!(await confirmBox(`Hapus sesi "${x.name}" (${fmtDate(x.date)})?\nSemua skor di sesi ini akan hilang permanen.`))) return;
+      Store.data.sessions = sessions().filter(y => y.id !== x.id);
+      if (Store.data.activeId === x.id) Store.data.activeId = null;
+      state.undo = state.undo.filter(u => u.sid !== x.id);
+      Store.save(); render(); toast('Sesi dihapus'); break;
+    }
+    case 'backup': download(`backup-skor-panahan-${today()}.json`, JSON.stringify({ app: 'skor-panahan', version: 1, sessions: sessions() }, null, 1), 'application/json'); break;
+    case 'restore': $('#importFile').click(); break;
+  }
+});
+
+// Input teks di form setup (tanpa render ulang agar fokus tidak hilang)
+function syncSetupHero() {
+  const d = state.draft;
+  if (!d) return;
+  const ends = clamp(parseInt(d.ends, 10) || 1, 1, MAX_ENDS), tot = ends * d.perEnd;
+  const fmtName = FORMATS[d.formatId] ? FORMATS[d.formatId].label : 'Custom';
+  const hf = $('#heroFmt'), ha = $('#heroArrows'), hm = $('#heroMax');
+  if (hf) hf.textContent = `🎯 ${fmtName}${d.distance ? ' · ' + d.distance : ''}`;
+  if (ha) ha.textContent = `🏹 ${ends} seri × ${d.perEnd} = ${tot} panah`;
+  if (hm) hm.textContent = `🏆 Maks ${tot * 10} poin`;
+}
+document.addEventListener('input', ev => {
+  const t = ev.target, d = state.draft;
+  if (!d || state.view !== 'setup') return;
+  if (t.dataset.field) {
+    const f = t.dataset.field;
+    if (f === 'ends') {
+      d.ends = parseInt(t.value, 10) || 0;
+      const tot = $('[data-field="total"]'); if (tot) tot.value = clamp(d.ends, 1, MAX_ENDS) * d.perEnd;
+    } else if (f === 'total') {
+      d.ends = clamp(Math.ceil((parseInt(t.value, 10) || 0) / d.perEnd), 1, MAX_ENDS);
+      const en = $('[data-field="ends"]'); if (en) en.value = d.ends;
+    } else if (f !== 'face') d[f] = t.value;
+    syncSetupHero();
+  }
+  if (t.dataset.afield && t.dataset.afield !== 'category') d.archers[+t.dataset.idx][t.dataset.afield] = t.value;
+});
+document.addEventListener('change', ev => {
+  const t = ev.target, d = state.draft;
+  if (d && state.view === 'setup') {
+    if (t.dataset.field === 'face') d.face = t.value;
+    if (t.dataset.field === 'ends') { d.ends = clamp(d.ends, 1, MAX_ENDS); t.value = d.ends; }
+    if (t.dataset.field === 'total') t.value = d.ends * d.perEnd; // bulatkan ke kelipatan seri
+    if (t.dataset.afield === 'category') d.archers[+t.dataset.idx].category = t.value;
+  }
+  if (t.dataset.stat === 'name') { state.statName = t.value; state.statFmt = 'all'; render(); }
+  if (t.dataset.stat === 'fmt') { state.statFmt = t.value; render(); }
+});
+
+// Impor cadangan JSON (digabung, tidak menimpa sesi dengan id sama)
+$('#importFile').addEventListener('change', async ev => {
+  const file = ev.target.files[0]; ev.target.value = '';
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    const list = (Array.isArray(d) ? d : d.sessions || []).map(normalizeSession).filter(Boolean);
+    if (!list.length) throw new Error('kosong');
+    const ids = new Set(sessions().map(s => s.id));
+    const fresh = list.filter(s => !ids.has(s.id));
+    sessions().push(...fresh); Store.save(); render();
+    toast(`${fresh.length} sesi diimpor`);
+  } catch (e) { toast('File cadangan tidak valid'); }
+});
+
+// Keyboard (desktop): X, 0=10, 1–9, M, Backspace=Undo, Enter=Lanjut
+document.addEventListener('keydown', ev => {
+  if (state.view !== 'score' || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || !$('#modal').classList.contains('hidden')) return;
+  const k = ev.key.toUpperCase();
+  const map = { X: 'X', M: 'M', '0': '10' };
+  const v = map[k] || (/^[1-9]$/.test(k) ? k : null);
+  if (v) { ev.preventDefault(); pressValue(v); }
+  else if (k === 'BACKSPACE') { ev.preventDefault(); doUndo(); }
+  else if (k === 'ENTER') { ev.preventDefault(); const s = active(); if (s) advance(s, ''); }
+  else if (k === 'ESCAPE' && state.slot !== null) { state.slot = null; render(); }
+});
+document.addEventListener('visibilitychange', updateWakeLock);
+
+/* =========================================================
+   15) START
+   ========================================================= */
+Store.load();
+applyTheme();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!Store.data.theme) applyTheme(); }); } catch (e) {}
+(() => {
+  const s = active();
+  if (s && !s.finished) { state.cur = firstIncomplete(s) || { a: 0, e: 0 }; go('score'); }
+  else { state.draft = newDraft(); go('setup'); }
+  if (!Store.ok) toast('⚠️ Penyimpanan browser tidak tersedia — data tidak akan tersimpan', 4000);
+  // Jalankan unit test: buka file dengan akhiran #test
+  if (location.hash === '#test') {
+    const r = Engine.selfTest(), pass = r.filter(x => x.ok).length;
+    console.table(r);
+    toast(`Tes engine: ${pass}/${r.length} lulus ${pass === r.length ? '✅' : '❌'}`, 5000);
+  }
+  // Hilangkan layar loading X-Ring setelah tampil sebentar
+  const sp = $('#splash');
+  if (sp) {
+    setTimeout(() => {
+      sp.classList.add('hide');
+      setTimeout(() => sp.remove(), 500);
+    }, 1200);
+  }
+})();
+
+/* =========================================================
+   16) PWA — service worker (offline)
+       Hanya aktif bila dibuka lewat http(s), bukan file://
+   ========================================================= */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
