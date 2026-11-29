@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xring-v3';
+const CACHE_NAME = 'xring-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -21,6 +21,20 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Strategi Network-First dengan Fallback Offline Cache:
+// Saat ada internet, otomatis ambil versi terbaru dari GitHub Pages (tanpa menghapus localStorage).
+// Saat offline di lapangan, langsung gunakan file dari cache.
 self.addEventListener('fetch', (e) => {
-  e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    fetch(e.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(e.request))
+  );
 });

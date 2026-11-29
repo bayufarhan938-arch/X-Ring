@@ -248,9 +248,65 @@ details[open] summary::after{transform:rotate(180deg)}
 .key:active{transform:scale(.93);filter:brightness(.9)}
 .key small{font-size:11px;font-weight:700;display:block;margin-top:-4px}
 .actions{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}
-.target-wrap{display:flex;flex-direction:column;align-items:center;margin:10px 0}
-#target{width:min(100%,360px);height:auto;touch-action:manipulation;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.target-wrap{position:relative;display:flex;flex-direction:column;align-items:center;margin:10px 0}
+#target{width:min(100%,360px);height:auto;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .finish{background:var(--ok);color:#fff;border-radius:12px;padding:12px;font-weight:800;text-align:center;margin-bottom:10px}
+
+/* ---------- 1) Magnifier Loupe (Kaca Pembesar Face Target) ---------- */
+.loupe{position:fixed;width:116px;height:116px;border-radius:50%;border:3px solid var(--accent);background:var(--card);
+  box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;z-index:80;overflow:hidden;display:none;
+  transform:translate(-50%,-125%)}
+.loupe.on{display:block}
+.loupe svg{width:100%;height:100%;display:block}
+.loupe-cross{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.loupe-cross::before,.loupe-cross::after{content:"";position:absolute;background:rgba(0,0,0,.55)}
+.loupe-cross::before{width:20px;height:1.5px}.loupe-cross::after{width:1.5px;height:20px}
+.loupe-badge{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);padding:1px 8px;border-radius:99px;
+  font-size:13px;font-weight:900;border:1.5px solid rgba(0,0,0,.3);box-shadow:0 2px 4px rgba(0,0,0,.25)}
+
+/* ---------- 2) Timer Menembak (Archery Shooting Timer) ---------- */
+.timer-card{border-radius:14px;padding:10px 12px;margin-bottom:10px;border:2px solid var(--line);
+  transition:background .25s,border-color .25s}
+.timer-card.st-prep{background:rgba(246,80,88,.16);border-color:var(--red)}
+.timer-card.st-shoot{background:rgba(10,122,53,.16);border-color:var(--ok)}
+.timer-card.st-warn{background:rgba(255,229,82,.25);border-color:#d49b00}
+.timer-card.st-end{background:rgba(176,0,32,.22);border-color:var(--danger)}
+.timer-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.timer-disp{display:flex;align-items:baseline;gap:8px}
+.timer-clock{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}
+.timer-phase{font-size:12px;font-weight:800;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--surface)}
+.timer-card.st-prep .timer-phase{background:var(--red);color:#fff}
+.timer-card.st-shoot .timer-phase{background:var(--ok);color:#fff}
+.timer-card.st-warn .timer-phase{background:var(--gold);color:#000}
+.timer-card.st-end .timer-phase{background:var(--danger);color:#fff}
+.timer-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.timer-presets button{padding:4px 9px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:12px;font-weight:700}
+.timer-presets button.on{border-color:var(--accent);background:var(--accent);color:var(--accent-text)}
+
+/* ---------- 3) Mode Aduan (Elimination Match Play 1v1) ---------- */
+.match-card{background:linear-gradient(135deg,rgba(0,43,115,.9),rgba(0,85,180,.86));color:#fff;border-radius:16px;
+  padding:12px 14px;margin-bottom:10px;border:2px solid rgba(255,229,82,.35);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.match-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+.match-p{display:flex;flex-direction:column;gap:2px;min-width:0}
+.match-p b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match-p small{font-size:11px;opacity:.8}
+.match-score{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.28);padding:6px 14px;border-radius:12px;
+  font-size:24px;font-weight:900;border:1px solid rgba(255,255,255,.2)}
+.match-score .win{color:var(--gold)}
+.match-meta{text-align:center;font-size:12px;font-weight:700;margin-top:6px;color:var(--gold)}
+.shootoff-box{margin-top:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.12);border:1px dashed var(--gold)}
+
+/* ---------- 4) Heatmap Grouping & Sight Mark ---------- */
+.group-wrap{display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center}
+@media (max-width:440px){.group-wrap{grid-template-columns:1fr;justify-items:center}}
+.group-svg{width:156px;height:156px;display:block}
+.sight-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px;margin-top:8px}
+.sight-item{padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.sight-item span{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.sight-item input{min-height:36px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:15px;width:100%}
+.weather-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.w-pill{padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font-size:12px;font-weight:700}
+.w-pill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
 
 /* ---------- Tabel / scorecard ---------- */
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:2px solid var(--line);border-radius:12px}
@@ -280,6 +336,40 @@ svg.chart text{fill:var(--muted);font-size:10px;font-family:inherit}
 .empty{text-align:center;padding:28px 12px}
 .empty .ico{font-size:48px}
 
+/* ---------- 5) Selebrasi Pertandingan Selesai (Confetti & Podium Modal) ---------- */
+.celeb-modal{position:fixed;inset:0;z-index:90;background:rgba(0,12,32,.68);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .35s ease,visibility .35s}
+.celeb-modal.show{opacity:1;visibility:visible;pointer-events:auto}
+.confetti-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:91}
+.c-piece{position:absolute;top:-18px;width:10px;height:16px;border-radius:3px;opacity:.95;
+  animation:confettiFall var(--d,2.8s) cubic-bezier(.25,.46,.45,.94) var(--dl,0s) forwards}
+.c-piece.ring{width:14px;height:14px;border-radius:50%;background:transparent!important;border:3.5px solid var(--c,#FFE552)}
+@keyframes confettiFall{
+  0%{transform:translate3d(0,-20px,0) rotateX(0) rotateY(0) rotateZ(0);opacity:1}
+  80%{opacity:1}
+  100%{transform:translate3d(var(--dx,40px),105vh,0) rotateX(540deg) rotateY(360deg) rotateZ(var(--r,280deg));opacity:0}
+}
+.celeb-card{position:relative;z-index:92;max-width:400px;width:100%;border-radius:22px;padding:22px 18px 18px;text-align:center;
+  background:linear-gradient(160deg,#002b73 0%,#004ea8 55%,#061a3a 100%);color:#fff;
+  border:2.5px solid var(--gold);box-shadow:0 16px 42px rgba(0,0,0,.55),0 0 32px rgba(255,229,82,.28);
+  transform:scale(.8) translateY(20px);transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
+.celeb-modal.show .celeb-card{transform:scale(1) translateY(0)}
+.celeb-trophy{font-size:56px;line-height:1;display:inline-block;margin-bottom:6px;
+  filter:drop-shadow(0 6px 14px rgba(255,229,82,.45));animation:trophyBounce 1.4s ease-in-out infinite}
+@keyframes trophyBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.07)}}
+.celeb-title{font-size:24px;font-weight:900;letter-spacing:.02em;margin:0;color:var(--gold)}
+.celeb-sub{font-size:13px;opacity:.88;margin:4px 0 14px;font-weight:600}
+.celeb-podium{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;text-align:left}
+.podium-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.podium-row.first{background:linear-gradient(90deg,rgba(255,229,82,.26),rgba(255,255,255,.12));border-color:var(--gold)}
+.podium-left{display:flex;align-items:center;gap:10px;min-width:0}
+.podium-medal{font-size:24px;line-height:1;flex-shrink:0}
+.podium-name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.podium-meta{font-size:11px;opacity:.82}
+.podium-score{font-size:22px;font-weight:900;color:var(--gold);flex-shrink:0}
+
 /* ---------- Toast & modal ---------- */
 .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
   background:var(--text);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;
@@ -291,29 +381,81 @@ svg.chart text{fill:var(--muted);font-size:10px;font-family:inherit}
 .modal-box p{white-space:pre-line;margin:0 0 16px;font-size:16px}
 .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-/* ---------- Splash / Loading Screen ---------- */
+/* ---------- Splash / Loading Screen (Welcome to X-Ring + Slash Effect) ---------- */
 .splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:14px;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility .45s;padding:24px;text-align:center}
+  gap:14px;transition:opacity .7s cubic-bezier(.4,0,.2,1),visibility .7s;padding:24px;text-align:center;overflow:hidden}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 .splash-target{position:relative;width:104px;height:104px;display:grid;place-items:center;
-  animation:splashPop .5s cubic-bezier(.34,1.56,.64,1) both}
+  animation:splashPop .75s cubic-bezier(.34,1.56,.64,1) both}
 .splash-target svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 16px rgba(0,0,0,.18))}
 .splash-ring-pulse{position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--gold);opacity:0;
-  animation:ringPulse 1.3s ease-out .38s infinite}
-.splash-hit-arrow{animation:arrowStrike .55s cubic-bezier(.22,1,.36,1) .28s both;transform-origin:0 0}
-.splash-title{font-size:34px;font-weight:900;letter-spacing:.04em;margin:4px 0 0;
-  background:linear-gradient(135deg,var(--text) 30%,var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
-  animation:splashFadeUp .5s ease .12s both}
+  animation:ringPulse 1.8s ease-out .6s infinite}
+.splash-hit-arrow{animation:arrowStrike .85s cubic-bezier(.22,1,.36,1) .45s both;transform-origin:0 0}
+
+/* Efek Slash pada kalimat "Welcome to X-Ring" */
+.slash-wrap{position:relative;display:inline-grid;place-items:center;padding:8px 22px;margin:2px 0;overflow:visible}
+.slash-text{grid-area:1/1;font-size:clamp(24px,6.8vw,36px);font-weight:900;letter-spacing:.03em;line-height:1.15;white-space:nowrap;
+  background:linear-gradient(135deg,var(--text) 20%,var(--accent) 65%,#00B4E4 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.slash-text em{font-style:normal;background:linear-gradient(135deg,#F65058 0%,#d49b00 50%,#FFE552 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.slash-top{clip-path:polygon(0 0,100% 0,100% 42%,0 62%);animation:slashTopAnim 1.6s cubic-bezier(.22,1,.36,1) .3s both}
+.slash-bot{clip-path:polygon(0 62%,100% 42%,100% 100%,0 100%);animation:slashBotAnim 1.6s cubic-bezier(.22,1,.36,1) .3s both}
+.slash-line{position:absolute;left:-12%;right:-12%;top:52%;height:4px;border-radius:99px;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,#ffffff 20%,#FFE552 50%,#F65058 80%,transparent 100%);
+  box-shadow:0 0 18px 4px rgba(255,229,82,.9),0 0 32px 8px rgba(246,80,88,.65);
+  transform:rotate(-7deg) scaleX(0);transform-origin:left center;
+  animation:slashBeam 1.15s cubic-bezier(.16,1,.3,1) .65s both}
+.slash-line-x{position:absolute;left:-8%;right:-8%;top:52%;height:3px;border-radius:99px;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,#00B4E4 35%,#ffffff 50%,#00B4E4 65%,transparent 100%);
+  box-shadow:0 0 14px 3px rgba(0,180,228,.8);
+  transform:rotate(7deg) scaleX(0);transform-origin:right center;
+  animation:slashBeamX 1.1s cubic-bezier(.16,1,.3,1) .85s both}
+.slash-flash{position:absolute;inset:-20px -40px;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,229,82,.55) 0%,rgba(246,80,88,.2) 45%,transparent 70%);
+  opacity:0;animation:slashFlash 1s ease-out .72s both}
+
 .splash-sub{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;
-  animation:splashFadeUp .5s ease .22s both}
+  animation:splashFadeUp .7s ease .85s both}
 .splash-loader{position:relative;width:180px;height:28px;overflow:hidden;margin-top:4px;
-  display:flex;align-items:center;animation:splashFadeUp .5s ease .3s both}
+  display:flex;align-items:center;animation:splashFadeUp .7s ease 1s both}
 .splash-loader::before{content:"";position:absolute;left:0;right:0;height:2px;
   background:linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent);border-radius:99px}
-.splash-arrow-track{width:100%;height:24px;animation:arrowFly 1.05s cubic-bezier(.4,0,.2,1) infinite}
+.splash-arrow-track{width:100%;height:24px;animation:arrowFly 1.5s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes splashPop{0%{transform:scale(.4) rotate(-15deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes splashFadeUp{0%{transform:translateY(12px);opacity:0}100%{transform:translateY(0);opacity:1}}
 @keyframes ringPulse{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@keyframes slashTopAnim{
+  0%{opacity:0;transform:translate(-40px,8px) scale(.92)}
+  35%{opacity:1;transform:translate(0,0) scale(1)}
+  52%{transform:translate(11px,-4px) skewX(-6deg)}
+  75%{transform:translate(-2px,1px) skewX(1deg)}
+  100%{opacity:1;transform:translate(0,0) skewX(0)}
+}
+@keyframes slashBotAnim{
+  0%{opacity:0;transform:translate(40px,-8px) scale(.92)}
+  35%{opacity:1;transform:translate(0,0) scale(1)}
+  52%{transform:translate(-11px,4px) skewX(-6deg)}
+  75%{transform:translate(2px,-1px) skewX(1deg)}
+  100%{opacity:1;transform:translate(0,0) skewX(0)}
+}
+@keyframes slashBeam{
+  0%{transform:rotate(-7deg) scaleX(0);opacity:0}
+  20%{opacity:1}
+  55%{transform:rotate(-7deg) scaleX(1.08);opacity:1}
+  100%{transform:rotate(-7deg) scaleX(1.15);opacity:0}
+}
+@keyframes slashBeamX{
+  0%{transform:rotate(7deg) scaleX(0);opacity:0}
+  25%{opacity:1}
+  60%{transform:rotate(7deg) scaleX(1.05);opacity:1}
+  100%{transform:rotate(7deg) scaleX(1.12);opacity:0}
+}
+@keyframes slashFlash{
+  0%{opacity:0;transform:scale(.5)}
+  35%{opacity:1;transform:scale(1.1)}
+  100%{opacity:0;transform:scale(1.35)}
+}
 @keyframes arrowStrike{
   0%{transform:translate(85px,-85px) scale(1.15);opacity:0}
   60%{transform:translate(0,0) scale(1);opacity:1}
@@ -365,7 +507,13 @@ svg.chart text{fill:var(--muted);font-size:10px;font-family:inherit}
       </g>
     </svg>
   </div>
-  <div class="splash-title">X-Ring</div>
+  <div class="slash-wrap" aria-label="Welcome to X-Ring">
+    <div class="slash-flash" aria-hidden="true"></div>
+    <div class="slash-text slash-top">Welcome to <em>X-Ring</em></div>
+    <div class="slash-text slash-bot" aria-hidden="true">Welcome to <em>X-Ring</em></div>
+    <div class="slash-line" aria-hidden="true"></div>
+    <div class="slash-line-x" aria-hidden="true"></div>
+  </div>
   <div class="splash-sub">Penghitung Skor Panahan</div>
   <div class="splash-loader" aria-hidden="true">
     <svg class="splash-arrow-track" viewBox="0 0 140 24" fill="none">
@@ -405,6 +553,11 @@ svg.chart text{fill:var(--muted);font-size:10px;font-family:inherit}
   <button data-act="nav" data-view="stats"><span>📈</span>Statistik</button>
 </nav>
 
+<div id="loupe" class="loupe" aria-hidden="true"></div>
+<div id="celebModal" class="celeb-modal" role="dialog" aria-modal="true" aria-label="Selebrasi Pertandingan Selesai">
+  <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+  <div id="celebBox" class="celeb-card"></div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="modal-box">
@@ -486,8 +639,64 @@ const Engine = (() => {
     return list;
   }
 
+  // Status Aduan 1v1 (Elimination Match Play: Sistem Set atau Akumulasi)
+  function matchStatus(s) {
+    if (s.matchMode !== 'match' || s.archers.length < 2) return null;
+    const isSet = s.matchSys !== 'cum';
+    const sets = [];
+    let p0 = 0, p1 = 0, tot0 = 0, tot1 = 0, completedEnds = 0, decidedAt = -1;
+    for (let e = 0; e < s.ends; e++) {
+      const e0 = (s.archers[0].ends && s.archers[0].ends[e]) || [];
+      const e1 = (s.archers[1].ends && s.archers[1].ends[e]) || [];
+      const s0 = endTotal(e0), s1 = endTotal(e1);
+      tot0 += s0; tot1 += s1;
+      const full = e0.length >= s.perEnd && e1.length >= s.perEnd;
+      let sp0 = null, sp1 = null;
+      if (full && decidedAt < 0) {
+        completedEnds++;
+        if (isSet) {
+          sp0 = s0 > s1 ? 2 : s0 === s1 ? 1 : 0;
+          sp1 = s1 > s0 ? 2 : s0 === s1 ? 1 : 0;
+          p0 += sp0; p1 += sp1;
+          if (p0 >= 6 || p1 >= 6) decidedAt = e;
+        } else {
+          p0 = tot0; p1 = tot1;
+        }
+      }
+      sets.push({ e, s0, s1, sp0, sp1, full });
+    }
+    let winner = null, needShootOff = false;
+    const so = s.shootOff || {};
+    if (isSet) {
+      if (p0 >= 6 && p0 > p1) winner = 0;
+      else if (p1 >= 6 && p1 > p0) winner = 1;
+      else if (completedEnds >= s.ends) {
+        if (p0 > p1) winner = 0;
+        else if (p1 > p0) winner = 1;
+        else needShootOff = true;
+      }
+    } else if (completedEnds >= s.ends) {
+      if (tot0 > tot1) winner = 0;
+      else if (tot1 > tot0) winner = 1;
+      else needShootOff = true;
+    }
+    if (needShootOff && so.a0 && so.a1) {
+      const v0 = points(so.a0), v1 = points(so.a1);
+      if (v0 > v1) winner = 0;
+      else if (v1 > v0) winner = 1;
+      else if (so.a0 === 'X' && so.a1 !== 'X') winner = 0;
+      else if (so.a1 === 'X' && so.a0 !== 'X') winner = 1;
+      else if (so.closest === 0 || so.closest === 1) winner = so.closest;
+    }
+    return { isSet, p0, p1, tot0, tot1, sets, completedEnds, winner, needShootOff, so };
+  }
+
   // Persentase penyelesaian sesi (0..1)
   function progress(s) {
+    if (s.matchMode === 'match' && s.archers.length >= 2) {
+      const ms = matchStatus(s);
+      if (ms && ms.winner !== null) return 1;
+    }
     const max = s.ends * s.perEnd * s.archers.length;
     if (!max) return 0;
     const shot = s.archers.reduce((n, a) => n + a.ends.slice(0, s.ends).reduce((m, e) => m + (e ? e.length : 0), 0), 0);
@@ -534,7 +743,7 @@ const Engine = (() => {
     return res;
   }
 
-  return { VALUES, points, isValid, sortEnd, endTotal, allowedValues, applyArrow, archerStats, compareStats, ranking, progress, ringFromRadius, selfTest };
+  return { VALUES, points, isValid, sortEnd, endTotal, allowedValues, applyArrow, archerStats, compareStats, ranking, matchStatus, progress, ringFromRadius, selfTest };
 })();
 
 /* =========================================================
@@ -549,6 +758,8 @@ const FORMATS = {
 };
 const CATEGORIES = ['Recurve', 'Compound', 'Barebow', 'Tradisional'];
 const CAT_ICONS = { Recurve: '🏹', Compound: '⚙️', Barebow: '🪵', Tradisional: '🪶' };
+const WEATHERS = ['☀️ Cerah', '⛅ Berawan', '💨 Berangin', '🌧️ Hujan', '🏛️ Indoor'];
+const SIGHT_DISTS = ['10 m', '18 m', '25 m', '30 m', '40 m', '50 m', '60 m', '70 m', '90 m'];
 const ARCHER_COLORS = ['v-gold', 'v-red', 'v-blue', 'v-black', 'v-gold', 'v-red', 'v-blue', 'v-black'];
 const MAX_ARCHERS = 8, MAX_ENDS = 50;
 
@@ -590,7 +801,7 @@ const groupLabel = s => `${formatLabel(s)} · ${s.ends}×${s.perEnd}`;
 const Store = {
   KEY: 'skorPanahan.v1',
   ok: true,
-  data: { sessions: [], activeId: null, theme: null, lastArchers: [], lastFormat: 'outdoor70' },
+  data: { sessions: [], activeId: null, theme: null, lastArchers: [], lastFormat: 'outdoor70', sightMarks: {} },
   load() {
     try {
       const raw = localStorage.getItem(this.KEY);
@@ -598,6 +809,7 @@ const Store = {
         const d = JSON.parse(raw);
         this.data = Object.assign(this.data, d);
         this.data.sessions = (Array.isArray(d.sessions) ? d.sessions : []).map(normalizeSession).filter(Boolean);
+        if (!this.data.sightMarks || typeof this.data.sightMarks !== 'object') this.data.sightMarks = {};
       }
     } catch (e) {
       // Data rusak / storage diblokir: simpan cadangan bila bisa
@@ -616,17 +828,31 @@ function normalizeSession(s) {
   const ends = clamp(parseInt(s.ends, 10) || 10, 1, MAX_ENDS);
   const perEnd = [3, 6].includes(+s.perEnd) ? +s.perEnd : 6;
   const face = s.face === '6ring' ? '6ring' : 'full';
-  const archers = (Array.isArray(s.archers) ? s.archers : []).slice(0, MAX_ARCHERS).map((a, i) => ({
-    id: a.id || uid(),
-    name: String(a.name || `Pemanah ${i + 1}`),
-    club: String(a.club || ''),
-    category: CATEGORIES.includes(a.category) ? a.category : 'Recurve',
-    ends: (Array.isArray(a.ends) ? a.ends : []).slice(0, ends)
-      .map(e => Engine.sortEnd((Array.isArray(e) ? e : []).map(String).filter(Engine.isValid).slice(0, perEnd)))
-  }));
+  const matchMode = s.matchMode === 'match' ? 'match' : 'qual';
+  const matchSys = s.matchSys === 'cum' ? 'cum' : 'set';
+  const archers = (Array.isArray(s.archers) ? s.archers : []).slice(0, MAX_ARCHERS).map((a, i) => {
+    const cleanEnds = (Array.isArray(a.ends) ? a.ends : []).slice(0, ends)
+      .map(e => Engine.sortEnd((Array.isArray(e) ? e : []).map(String).filter(Engine.isValid).slice(0, perEnd)));
+    const cleanHits = (Array.isArray(a.hits) ? a.hits : []).slice(0, ends).map((hArr, ei) => {
+      if (!Array.isArray(hArr)) return [];
+      return hArr.slice(0, perEnd).map(h => (h && typeof h.x === 'number' && typeof h.y === 'number')
+        ? { x: +h.x, y: +h.y, v: Engine.isValid(String(h.v)) ? String(h.v) : (cleanEnds[ei] && cleanEnds[ei][0]) || '10' }
+        : { x: null, y: null, v: (h && h.v) || 'M' });
+    });
+    return {
+      id: a.id || uid(),
+      name: String(a.name || `Pemanah ${i + 1}`),
+      club: String(a.club || ''),
+      category: CATEGORIES.includes(a.category) ? a.category : 'Recurve',
+      ends: cleanEnds,
+      hits: cleanHits
+    };
+  });
   if (!archers.length) return null;
   return {
     id: s.id || uid(), name: String(s.name || 'Sesi'), date: s.date || today(), location: String(s.location || ''),
+    weather: String(s.weather || ''), notes: String(s.notes || ''),
+    matchMode, matchSys, shootOff: (s.shootOff && typeof s.shootOff === 'object') ? s.shootOff : {},
     formatId: FORMATS[s.formatId] ? s.formatId : 'custom', distance: String(s.distance || ''),
     face, ends, perEnd, archers, createdAt: s.createdAt || Date.now(), updatedAt: s.updatedAt || Date.now(),
     finished: !!s.finished
@@ -641,11 +867,13 @@ const state = {
   cur: { a: 0, e: 0 },     // pemanah & seri yang sedang diisi
   slot: null,              // indeks panah yang dipilih untuk dikoreksi
   mode: 'keys',            // 'keys' | 'target'
+  showAllHits: false,      // tampilkan sebaran semua seri di face target
   undo: [],                // tumpukan undo (dalam memori)
   draft: null,             // draf pengaturan
-  hits: {},                // titik ketukan pada face (visual saja)
+  hits: {},                // cadangan kompatibilitas
   popKey: null,            // animasi slot yang baru diisi
-  statName: null, statFmt: 'all'
+  statName: null, statFmt: 'all',
+  timer: { open: false, running: false, phase: 'idle', sec: 120, preset: 120, prep: 10, sound: true, id: null }
 };
 const sessions = () => Store.data.sessions;
 const getSession = id => sessions().find(s => s.id === id);
@@ -653,7 +881,6 @@ const active = () => getSession(Store.data.activeId);
 
 function touch(s) {
   s.updatedAt = Date.now();
-  s.finished = Engine.progress(s) >= 1;
   Store.save();
 }
 function getEnd(s, a, e) { return (s.archers[a] && s.archers[a].ends[e]) || []; }
@@ -661,7 +888,22 @@ function setEnd(archer, e, arr) {
   while (archer.ends.length <= e) archer.ends.push([]);
   archer.ends[e] = arr;
 }
+function getHits(s, a, e) {
+  const ar = s.archers[a];
+  if (!ar) return [];
+  if (!Array.isArray(ar.hits)) ar.hits = [];
+  return ar.hits[e] || [];
+}
+function setHits(archer, e, arr) {
+  if (!Array.isArray(archer.hits)) archer.hits = [];
+  while (archer.hits.length <= e) archer.hits.push([]);
+  archer.hits[e] = arr;
+}
 function firstIncomplete(s) {
+  if (s.matchMode === 'match' && s.archers.length >= 2) {
+    const ms = Engine.matchStatus(s);
+    if (ms && (ms.winner !== null || ms.needShootOff)) return null;
+  }
   for (let e = 0; e < s.ends; e++)
     for (let a = 0; a < s.archers.length; a++)
       if (getEnd(s, a, e).length < s.perEnd) return { a, e };
@@ -719,6 +961,7 @@ function newDraft() {
   const last = (Store.data.lastArchers || []).slice(0, MAX_ARCHERS);
   return {
     editId: null, formatId: f, distance: p.distance, ends: p.ends, perEnd: p.perEnd, face: p.face,
+    matchMode: 'qual', matchSys: 'set', weather: '☀️ Cerah', notes: '',
     name: '', date: today(), location: '',
     archers: (last.length ? last : [{ name: '', club: '', category: p.cat || 'Recurve' }])
       .map(a => ({ id: uid(), name: a.name || '', club: a.club || '', category: a.category || 'Recurve' }))
@@ -727,6 +970,7 @@ function newDraft() {
 function draftFromSession(s, keepId) {
   return {
     editId: keepId ? s.id : null, formatId: s.formatId, distance: s.distance, ends: s.ends, perEnd: s.perEnd, face: s.face,
+    matchMode: s.matchMode || 'qual', matchSys: s.matchSys || 'set', weather: s.weather || '', notes: s.notes || '',
     name: s.name, date: keepId ? s.date : today(), location: s.location,
     archers: s.archers.map(a => ({ id: keepId ? a.id : uid(), name: a.name, club: a.club, category: a.category }))
   };
@@ -735,19 +979,22 @@ function draftFromSession(s, keepId) {
 function miniFaceSVG(type) {
   if (type === '6ring') {
     return `<svg viewBox="-50 -50 100 100" aria-hidden="true">
-      <circle r="46" fill="#00B4E4" stroke="#1d1d1f" stroke-width="3"/>
-      <circle r="31" fill="#F65058"/>
-      <circle r="16" fill="#FFE552"/>
-      <circle r="5" fill="#1d1d1f"/>
+      <circle r="46" fill="#00B4E4" stroke="#1d1d1f" stroke-width="2.5"/>
+      <circle r="38.3" fill="#00B4E4" stroke="#1d1d1f" stroke-width="1"/>
+      <circle r="30.7" fill="#F65058" stroke="#1d1d1f" stroke-width="1"/>
+      <circle r="23" fill="#F65058" stroke="#1d1d1f" stroke-width="1"/>
+      <circle r="15.3" fill="#FFE552" stroke="#1d1d1f" stroke-width="1"/>
+      <circle r="7.7" fill="#FFE552" stroke="#1d1d1f" stroke-width="1"/>
+      <circle r="3.8" fill="none" stroke="#1d1d1f" stroke-width="0.8"/>
     </svg>`;
   }
   return `<svg viewBox="-50 -50 100 100" aria-hidden="true">
-    <circle r="46" fill="#ffffff" stroke="#1d1d1f" stroke-width="3"/>
-    <circle r="37" fill="#1d1d1f"/>
-    <circle r="28" fill="#00B4E4"/>
-    <circle r="19" fill="#F65058"/>
-    <circle r="10" fill="#FFE552"/>
-    <circle r="3.5" fill="#1d1d1f"/>
+    <circle r="46" fill="#ffffff" stroke="#1d1d1f" stroke-width="2.5"/>
+    <circle r="36.8" fill="#1d1d1f"/>
+    <circle r="27.6" fill="#00B4E4"/>
+    <circle r="18.4" fill="#F65058"/>
+    <circle r="9.2" fill="#FFE552"/>
+    <circle r="3.2" fill="#1d1d1f"/>
   </svg>`;
 }
 
@@ -871,9 +1118,30 @@ function renderSetup() {
     <div class="hero-badges">
       <span class="hero-pill gold" id="heroFmt">🎯 ${esc(fmtName)}${d.distance ? ' · ' + esc(d.distance) : ''}</span>
       <span class="hero-pill" id="heroArrows">🏹 ${d.ends} seri × ${d.perEnd} = ${totalArrows} panah</span>
-      <span class="hero-pill" id="heroMax">🏆 Maks ${maxScore} poin</span>
+      <span class="hero-pill" id="heroFace">⭕ ${d.face === '6ring' ? 'Face 6 Ring (5–X)' : 'Face 10 Ring (1–X)'}</span>
+      <span class="hero-pill" id="heroMax">${d.matchMode === 'match' ? (d.matchSys === 'set' ? '⚔️ Aduan Set (6 poin)' : '⚔️ Aduan Akumulasi') : `🏆 Maks ${maxScore} poin`}</span>
       <span class="hero-pill">👥 ${n} pemanah</span>
     </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head">
+      <div class="sec-title"><span class="sec-ico">⚔️</span>Mode Pertandingan</div>
+      <span class="sec-badge">${d.matchMode === 'match' ? 'Eliminasi 1v1' : 'Kualifikasi'}</span>
+    </div>
+    <div class="seg">
+      <button type="button" data-act="match-mode" data-m="qual" class="${d.matchMode !== 'match' ? 'on' : ''}">🏅 Kualifikasi (Skor Total)</button>
+      <button type="button" data-act="match-mode" data-m="match" class="${d.matchMode === 'match' ? 'on' : ''}">⚔️ Aduan 1 vs 1 (Eliminasi)</button>
+    </div>
+    ${d.matchMode === 'match' ? `
+    <div style="margin-top:10px">
+      <div class="fld"><span>Sistem Poin Aduan (2 Pemanah · 5 Seri × 3 Panah)</span>
+        <div class="seg">
+          <button type="button" data-act="match-sys" data-s="set" class="${d.matchSys !== 'cum' ? 'on' : ''}">🎯 Sistem Set (Recurve/Barebow)</button>
+          <button type="button" data-act="match-sys" data-s="cum" class="${d.matchSys === 'cum' ? 'on' : ''}">🔢 Akumulasi Skor (Compound)</button>
+        </div>
+      </div>
+    </div>` : ''}
   </div>
 
   <div class="card">
@@ -940,12 +1208,20 @@ function renderSetup() {
     <button class="btn wide add-archer-btn" data-act="add-archer" ${n >= MAX_ARCHERS ? 'disabled' : ''}>＋ Tambah Pemanah Baru</button>
   </div>
 
-  <details class="card" ${editing || d.name || d.location ? 'open' : ''}>
-    <summary><span class="sec-title"><span class="sec-ico">📝</span>Info Acara & Lokasi <span class="small muted" style="font-weight:500">(opsional)</span></span></summary>
+  <details class="card" ${editing || d.name || d.location || d.notes ? 'open' : ''}>
+    <summary><span class="sec-title"><span class="sec-ico">📝</span>Info Acara, Cuaca & Catatan <span class="small muted" style="font-weight:500">(opsional)</span></span></summary>
     <div class="grid2" style="margin-top:12px">
       <label class="fld" style="grid-column:1/-1"><span>🏷️ Nama Acara / Sesi</span><input data-field="name" value="${esc(d.name)}" placeholder="Latihan ${fmtDate(d.date)}" maxlength="60"></label>
       <label class="fld"><span>📅 Tanggal</span><input type="date" data-field="date" value="${esc(d.date)}"></label>
       <label class="fld"><span>📍 Lokasi Lapangan</span><input data-field="location" value="${esc(d.location)}" placeholder="Mis. Lapangan Panahan Senayan" maxlength="60"></label>
+      <div class="fld" style="grid-column:1/-1"><span>🌤️ Kondisi Cuaca / Angin</span>
+        <div class="weather-pills">
+          ${WEATHERS.map(w => `<button type="button" class="w-pill ${d.weather === w ? 'on' : ''}" data-act="weather" data-w="${esc(w)}">${w}</button>`).join('')}
+        </div>
+      </div>
+      <label class="fld" style="grid-column:1/-1"><span>📌 Catatan Angin / Visir / Peralatan</span>
+        <input data-field="notes" value="${esc(d.notes || '')}" placeholder="Mis. Angin dari kiri, visir 3.8, anak panah Easton X10" maxlength="120">
+      </label>
     </div>
   </details>
 
@@ -976,7 +1252,11 @@ async function commitSetup() {
   if (d.formatId !== 'custom' && (p.ends !== d.ends || p.perEnd !== d.perEnd || p.face !== d.face || p.distance !== d.distance)) d.formatId = 'custom';
   const archers = d.archers.map((a, i) => ({ ...a, name: a.name.trim() || `Pemanah ${i + 1}`, club: a.club.trim() }));
   const meta = {
-    name: d.name.trim() || `Latihan ${fmtDate(d.date || today())}`, date: d.date || today(), location: d.location.trim(),
+    name: d.name.trim() || `${d.matchMode === 'match' ? 'Aduan' : 'Latihan'} ${fmtDate(d.date || today())}`,
+    date: d.date || today(), location: d.location.trim(),
+    weather: String(d.weather || ''), notes: String(d.notes || '').trim(),
+    matchMode: d.matchMode === 'match' ? 'match' : 'qual',
+    matchSys: d.matchSys === 'cum' ? 'cum' : 'set',
     formatId: d.formatId, distance: d.distance, ends: d.ends, perEnd: d.perEnd, face: d.face
   };
 
@@ -984,10 +1264,10 @@ async function commitSetup() {
   Store.data.lastArchers = archers.map(a => ({ name: a.name, club: a.club, category: a.category }));
 
   if (!d.editId) {
-    const s = { id: uid(), ...meta, archers: archers.map(a => ({ ...a, ends: [] })), createdAt: Date.now(), updatedAt: Date.now(), finished: false };
+    const s = { id: uid(), ...meta, shootOff: {}, archers: archers.map(a => ({ ...a, ends: [], hits: [] })), createdAt: Date.now(), updatedAt: Date.now(), finished: false };
     sessions().push(s);
     Store.data.activeId = s.id;
-    state.cur = { a: 0, e: 0 }; state.slot = null; state.undo = []; state.hits = {};
+    state.cur = { a: 0, e: 0 }; state.slot = null; state.undo = [];
     Store.save();
     go('score');
     toast('Selamat bertanding! 🎯');
@@ -1014,11 +1294,13 @@ async function commitSetup() {
   s.archers = archers.map(a => ({
     id: a.id, name: a.name, club: a.club, category: a.category,
     ends: (old[a.id] ? old[a.id].ends : []).slice(0, d.ends)
-      .map(e => Engine.sortEnd((e || []).map(v => allowed.includes(v) ? v : 'M')).slice(0, d.perEnd))
+      .map(e => Engine.sortEnd((e || []).map(v => allowed.includes(v) ? v : 'M')).slice(0, d.perEnd)),
+    hits: (old[a.id] && Array.isArray(old[a.id].hits) ? old[a.id].hits : []).slice(0, d.ends)
+      .map(hArr => (hArr || []).slice(0, d.perEnd))
   }));
   Object.assign(s, meta);
   touch(s);
-  clampCursor(s); state.undo = []; state.hits = {};
+  clampCursor(s); state.undo = [];
   state.draft = null;
   go('score');
   toast('Pengaturan disimpan ✔');
@@ -1034,10 +1316,286 @@ function emptyState(msg) {
 }
 const hitKey = (s, a, e) => `${s.id}|${s.archers[a].id}|${e}`;
 
+// ---- Nada Kemenangan & Efek Selebrasi Pertandingan Selesai ----
+function playFanfare() {
+  if (!state.timer.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const notes = [[523.25, 0, 0.14], [659.25, 0.13, 0.14], [783.99, 0.26, 0.16], [1046.5, 0.42, 0.42]];
+    notes.forEach(([freq, delay, dur]) => {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      const t0 = audioCtx.currentTime + delay;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.26, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t0); osc.stop(t0 + dur);
+    });
+  } catch (e) {}
+}
+
+function celebrateFinish(s) {
+  if (!s) return;
+  const modal = $('#celebModal'), layer = $('#confettiLayer'), box = $('#celebBox');
+  if (!modal || !layer || !box) return;
+  playFanfare();
+  vibrate([80, 60, 80, 60, 180]);
+
+  // Buat hujan konfeti warna target World Archery
+  const colors = ['#FFE552', '#F65058', '#00B4E4', '#3ddc84', '#ffffff', '#ff9f1c'];
+  layer.innerHTML = Array.from({ length: 56 }, (_, i) => {
+    const left = Math.random() * 100;
+    const dx = (Math.random() - 0.5) * 180;
+    const dur = (2.1 + Math.random() * 1.6).toFixed(2);
+    const delay = (Math.random() * 0.55).toFixed(2);
+    const rot = Math.round((Math.random() - 0.5) * 720);
+    const col = colors[i % colors.length];
+    const isRing = i % 5 === 0;
+    return `<span class="c-piece ${isRing ? 'ring' : ''}" style="left:${left.toFixed(1)}%;background:${col};--c:${col};--dx:${dx.toFixed(0)}px;--d:${dur}s;--dl:${delay}s;--r:${rot}deg"></span>`;
+  }).join('');
+
+  const rk = Engine.ranking(s.archers, s);
+  const ms = Engine.matchStatus(s);
+  const medals = ['🥇', '🥈', '🥉'];
+  let bodyHTML = '';
+
+  if (ms && ms.winner !== null) {
+    const w = s.archers[ms.winner], l = s.archers[1 - ms.winner];
+    bodyHTML = `<div class="celeb-podium">
+      <div class="podium-row first">
+        <div class="podium-left"><span class="podium-medal">🏆</span>
+          <div><div class="podium-name">${esc(w.name)}</div><div class="podium-meta">Pemenang Aduan ${ms.isSet ? 'Sistem Set' : 'Akumulasi'}</div></div>
+        </div>
+        <div class="podium-score">${ms.p0} : ${ms.p1}</div>
+      </div>
+      <div class="podium-row">
+        <div class="podium-left"><span class="podium-medal">🥈</span>
+          <div><div class="podium-name">${esc(l.name)}</div><div class="podium-meta">Total Skor: ${ms.tot0} – ${ms.tot1}</div></div>
+        </div>
+      </div>
+    </div>`;
+  } else {
+    bodyHTML = `<div class="celeb-podium">${rk.slice(0, 3).map((r, i) => `
+      <div class="podium-row ${i === 0 ? 'first' : ''}">
+        <div class="podium-left"><span class="podium-medal">${medals[r.rank - 1] || '🎯'}</span>
+          <div>
+            <div class="podium-name">${esc(r.archer.name)}</div>
+            <div class="podium-meta">10+X: ${r.stats.tens} · X: ${r.stats.xs} · Rata² ${fmtAvg(r.stats.avg)}</div>
+          </div>
+        </div>
+        <div class="podium-score">${r.stats.total}</div>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  box.innerHTML = `
+    <div class="celeb-trophy" aria-hidden="true">🏆</div>
+    <h3 class="celeb-title">Pertandingan Selesai!</h3>
+    <div class="celeb-sub">${esc(s.name)} · ${esc(groupLabel(s))}</div>
+    ${bodyHTML}
+    <div class="grid2" style="margin-bottom:8px">
+      <button class="btn sm primary" data-act="celeb-board">📋 Papan Hasil</button>
+      <button class="btn sm" data-act="celeb-wa" style="color:var(--text)">💬 Bagikan WA</button>
+    </div>
+    <button class="btn sm ghost wide" data-act="celeb-close" style="color:#fff;border-color:rgba(255,255,255,.3)">Tutup</button>`;
+  modal.classList.add('show');
+}
+let audioCtx = null;
+function playBeep(count = 1, freq = 880, dur = 0.16) {
+  if (!state.timer.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    for (let i = 0; i < count; i++) {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      const t0 = audioCtx.currentTime + i * 0.26;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.28, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t0); osc.stop(t0 + dur);
+    }
+  } catch (e) {}
+}
+function updateTimerDOM() {
+  const tm = state.timer, card = $('#timerCard'), clk = $('#timerClock'), ph = $('#timerPhase');
+  if (!card || !clk || !ph) return;
+  const stClass = tm.phase === 'prep' ? 'st-prep' : tm.phase === 'shoot' ? (tm.sec <= 30 ? 'st-warn' : 'st-shoot') : tm.phase === 'end' ? 'st-end' : '';
+  card.className = `card timer-card ${stClass}`;
+  const m = Math.floor(tm.sec / 60), s = tm.sec % 60;
+  clk.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+  ph.textContent = tm.phase === 'prep' ? '🚨 Persiapan (2 Beep)' : tm.phase === 'shoot' ? (tm.sec <= 30 ? '⚠️ Sisa ≤30d' : '🟢 Menembak (1 Beep)') : tm.phase === 'end' ? '🛑 Waktu Habis (3 Beep)' : 'Siap';
+}
+function stopTimer(reset = false) {
+  const tm = state.timer;
+  if (tm.id) { clearInterval(tm.id); tm.id = null; }
+  tm.running = false;
+  if (reset) { tm.phase = 'idle'; tm.sec = tm.preset; }
+  if (state.view === 'score') render();
+}
+function startTimer(withPrep = true) {
+  const tm = state.timer;
+  if (tm.id) clearInterval(tm.id);
+  tm.running = true;
+  if (tm.phase === 'idle' || tm.phase === 'end') {
+    tm.phase = withPrep && tm.prep > 0 ? 'prep' : 'shoot';
+    tm.sec = tm.phase === 'prep' ? tm.prep : tm.preset;
+    playBeep(tm.phase === 'prep' ? 2 : 1, tm.phase === 'prep' ? 740 : 960, 0.22);
+    vibrate(tm.phase === 'prep' ? [80, 80, 80] : 150);
+  }
+  tm.id = setInterval(() => {
+    if (tm.sec > 1) {
+      tm.sec--;
+      if (tm.phase === 'shoot' && tm.sec === 30) { playBeep(1, 660, 0.12); vibrate(60); }
+      updateTimerDOM();
+    } else {
+      if (tm.phase === 'prep') {
+        tm.phase = 'shoot'; tm.sec = tm.preset;
+        playBeep(1, 960, 0.25); vibrate(180);
+        updateTimerDOM();
+      } else {
+        tm.phase = 'end'; tm.sec = 0; tm.running = false;
+        clearInterval(tm.id); tm.id = null;
+        playBeep(3, 700, 0.22); vibrate([150, 100, 150, 100, 200]);
+        if (state.view === 'score') render();
+      }
+    }
+  }, 1000);
+  render();
+}
+function renderTimerCard() {
+  const tm = state.timer;
+  const stClass = tm.phase === 'prep' ? 'st-prep' : tm.phase === 'shoot' ? (tm.sec <= 30 ? 'st-warn' : 'st-shoot') : tm.phase === 'end' ? 'st-end' : '';
+  const m = Math.floor(tm.sec / 60), s = tm.sec % 60;
+  const phText = tm.phase === 'prep' ? '🚨 Persiapan (2 Beep)' : tm.phase === 'shoot' ? (tm.sec <= 30 ? '⚠️ Sisa ≤30d' : '🟢 Menembak (1 Beep)') : tm.phase === 'end' ? '🛑 Waktu Habis (3 Beep)' : 'Siap';
+  return `<div id="timerCard" class="card timer-card ${stClass}">
+    <div class="timer-top">
+      <div class="timer-disp">
+        <span id="timerClock" class="timer-clock">${m}:${s < 10 ? '0' : ''}${s}</span>
+        <span id="timerPhase" class="timer-phase">${phText}</span>
+      </div>
+      <div class="row" style="gap:6px">
+        ${tm.running
+          ? `<button class="btn sm" data-act="tm-pause">⏸ Jeda</button>`
+          : `<button class="btn sm primary" data-act="tm-start">${tm.phase === 'idle' || tm.phase === 'end' ? '▶ Mulai' : '▶ Lanjut'}</button>`}
+        <button class="btn sm" data-act="tm-reset">↺ Reset</button>
+        <button class="btn sm" data-act="tm-sound" aria-label="Suara beep">${tm.sound ? '🔊' : '🔇'}</button>
+      </div>
+    </div>
+    <div class="timer-presets">
+      ${[[20, '20d'], [40, '40d'], [90, '90d (3 panah)'], [120, '120d (3 panah)'], [180, '180d (6 panah)'], [240, '240d (6 panah)']].map(([sec, lbl]) =>
+        `<button type="button" class="${tm.preset === sec ? 'on' : ''}" data-act="tm-set" data-sec="${sec}">${lbl}</button>`).join('')}
+      <button type="button" class="${tm.prep ? 'on' : ''}" data-act="tm-prep">Persiapan ${tm.prep ? '10d ✓' : 'Off'}</button>
+    </div>
+  </div>`;
+}
+
+// ---- Kartu Papan Aduan 1v1 (Elimination Match Play & Shoot-off) ----
+function renderMatchCard(s, interactive = true) {
+  const ms = Engine.matchStatus(s);
+  if (!ms) return '';
+  const a0 = s.archers[0], a1 = s.archers[1];
+  const allowed = Engine.allowedValues(s.face);
+  return `<div class="match-card">
+    <div class="match-vs">
+      <div class="match-p">
+        <b>${esc(a0.name)}</b>
+        <small>${esc(a0.club || a0.category)}</small>
+      </div>
+      <div class="match-score">
+        <span class="${ms.winner === 0 ? 'win' : ''}">${ms.p0}</span>
+        <span style="opacity:.45;font-size:16px">:</span>
+        <span class="${ms.winner === 1 ? 'win' : ''}">${ms.p1}</span>
+      </div>
+      <div class="match-p">
+        <b>${esc(a1.name)}</b>
+        <small>${esc(a1.club || a1.category)}</small>
+      </div>
+    </div>
+    <div class="match-meta">
+      ${ms.winner !== null
+        ? `🏆 Pemenang Aduan: ${esc(s.archers[ms.winner].name)} ${ms.needShootOff ? '(via Shoot-off)' : ''}`
+        : ms.needShootOff
+        ? '⚡ Skor Imbang! Lakukan Shoot-off 1 Anak Panah'
+        : ms.isSet ? `Sistem Set (Pertama 6 Poin Menang) · Total Skor ${ms.tot0} – ${ms.tot1}` : `Aduan Akumulasi (${s.ends} Seri)`}
+    </div>
+    ${ms.needShootOff ? `<div class="shootoff-box">
+      <div class="small" style="font-weight:800;margin-bottom:6px;text-align:center">🎯 Shoot-off (1 Panah Penentuan)</div>
+      <div class="grid2">
+        <label class="fld"><span style="color:#fff">${esc(a0.name)}</span>
+          <select class="inp" data-so="a0" ${interactive ? '' : 'disabled'}>
+            <option value="">-- Pilih Nilai --</option>
+            ${allowed.map(v => `<option value="${v}" ${ms.so.a0 === v ? 'selected' : ''}>${v}</option>`).join('')}
+          </select>
+        </label>
+        <label class="fld"><span style="color:#fff">${esc(a1.name)}</span>
+          <select class="inp" data-so="a1" ${interactive ? '' : 'disabled'}>
+            <option value="">-- Pilih Nilai --</option>
+            ${allowed.map(v => `<option value="${v}" ${ms.so.a1 === v ? 'selected' : ''}>${v}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      ${ms.so.a0 && ms.so.a1 && Engine.points(ms.so.a0) === Engine.points(ms.so.a1) && (ms.so.a0 === ms.so.a1) ? `
+      <div style="margin-top:8px;text-align:center">
+        <div class="small" style="margin-bottom:4px">Nilai sama (${ms.so.a0}) — siapa yang lebih dekat ke titik tengah (X)?</div>
+        <div class="grid2">
+          <button type="button" class="btn sm ${ms.so.closest === 0 ? 'primary' : ''}" data-act="so-close" data-w="0">📏 ${esc(a0.name)} Terdekat</button>
+          <button type="button" class="btn sm ${ms.so.closest === 1 ? 'primary' : ''}" data-act="so-close" data-w="1">📏 ${esc(a1.name)} Terdekat</button>
+        </div>
+      </div>` : ''}
+    </div>` : ''}
+    ${interactive && ms.winner !== null && !s.finished ? `
+    <button type="button" class="btn sm wide" style="margin-top:10px;background:var(--gold);color:#000;border-color:#b89d00;font-weight:900" data-act="finish-match">🏁 Selesaikan Aduan Sekarang</button>` : ''}
+  </div>`;
+}
+
 function renderScore() {
   const s = active();
   if (!s) return emptyState('Belum ada pertandingan aktif.');
   clampCursor(s, true);
+
+  // Jika pertandingan sudah diselesaikan: sembunyikan papan input skor, tampilkan notifikasi selesai & hasil skor
+  if (s.finished) {
+    const rk = Engine.ranking(s.archers, s);
+    return `<section class="view">
+    <div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
+    <div class="finish" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px">
+      <div style="font-size:18px">🏁 Pertandingan Selesai!</div>
+      <div class="small" style="opacity:.92;font-weight:600">${esc(s.name)} · ${esc(groupLabel(s))}</div>
+      <div class="row" style="justify-content:center;gap:8px">
+        <button class="btn sm" style="background:var(--gold);color:#000;border-color:#b89d00" data-act="celeb-open">🎉 Rayakan</button>
+        <button class="btn sm" style="color:var(--text)" data-act="nav" data-view="board">📋 Papan & Ekspor</button>
+        <button class="btn sm ghost" style="color:#fff;border-color:rgba(255,255,255,.45)" data-act="reopen-score">✏️ Edit Skor</button>
+      </div>
+    </div>
+
+    ${s.matchMode === 'match' ? renderMatchCard(s, false) : ''}
+
+    <div class="card">
+      <div class="label">🏆 Hasil Akhir & Klasemen</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th class="l">Pemanah</th><th>Total</th><th>10+X</th><th>X</th><th>Rata²</th><th>Panah</th></tr></thead>
+        <tbody>${rk.map(r => `<tr>
+          <td><span class="rank r${r.rank}">${r.rank}</span></td>
+          <td class="l"><b>${esc(r.archer.name)}</b><div class="small muted">${esc([r.archer.club, r.archer.category].filter(Boolean).join(' · '))}</div></td>
+          <td class="big">${r.stats.total}</td><td>${r.stats.tens}</td><td>${r.stats.xs}</td><td>${fmtAvg(r.stats.avg)}</td>
+          <td class="small">${r.stats.arrows}/${r.stats.maxArrows}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+
+    ${rk.map(r => `<div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <div><span class="rank r${r.rank}">${r.rank}</span> <b>${esc(r.archer.name)}</b> <span class="small muted">${esc([r.archer.club, r.archer.category].filter(Boolean).join(' · '))}</span></div>
+        <span class="big">${r.stats.total}</span>
+      </div>
+      <div class="table-wrap">${endsTable(s, r.index)}</div>
+    </div>`).join('')}
+    </section>`;
+  }
+
   const { a, e } = state.cur, archer = s.archers[a], end = getEnd(s, a, e);
   const st = Engine.archerStats(archer, s), pct = Math.round(Engine.progress(s) * 100);
   const allowed = Engine.allowedValues(s.face);
@@ -1047,19 +1605,35 @@ function renderScore() {
       data-act="slot" data-i="${i}" aria-label="Panah ${i + 1}: ${v || 'kosong'}">${v ? esc(v) : i + 1}</button>`;
   }).join('');
 
-  const keypad = `<div class="keypad">${Engine.VALUES.map(v => {
-    const on = allowed.includes(v);
-    return `<button class="key ${valClass(v)}" data-act="val" data-v="${v}" ${on ? '' : 'disabled'} aria-label="Nilai ${v}">${v}${v === 'X' ? '<small>10</small>' : v === 'M' ? '<small>miss</small>' : ''}</button>`;
-  }).join('')}</div>`;
+  const keypad = `<div class="keypad">${allowed.map(v =>
+    `<button class="key ${valClass(v)}" data-act="val" data-v="${v}" aria-label="Nilai ${v}">${v}${v === 'X' ? '<small>10</small>' : v === 'M' ? '<small>miss</small>' : ''}</button>`
+  ).join('')}</div>`;
+
+  // Kumpulkan titik seri ini dan seri sebelumnya
+  const curHits = getHits(s, a, e);
+  const prevHits = [];
+  if (state.showAllHits && Array.isArray(archer.hits)) {
+    archer.hits.forEach((hArr, ei) => {
+      if (ei !== e && Array.isArray(hArr)) hArr.forEach(h => { if (h && h.x != null) prevHits.push(h); });
+    });
+  }
+  const smKey = normName(archer.name);
+  const sightVal = s.distance && Store.data.sightMarks && Store.data.sightMarks[smKey] && Store.data.sightMarks[smKey][s.distance];
+  const allFilled = Engine.progress(s) >= 1;
 
   return `<section class="view">
   <div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
-  ${s.finished ? `<div class="finish">🏁 Pertandingan selesai! <button class="btn sm" style="margin-left:8px" data-act="nav" data-view="board">Lihat hasil</button></div>` : ''}
-  <div class="row" style="justify-content:space-between">
+  ${allFilled ? `<div class="finish" style="background:linear-gradient(135deg,#0040a8,#0a7a35)">✨ Semua skor telah terisi lengkap!
+    <button class="btn sm" style="margin-left:8px;background:var(--gold);color:#000;border-color:#b89d00" data-act="finish-match">🏁 Selesaikan</button></div>` : ''}
+  <div class="row" style="justify-content:space-between;margin-bottom:8px">
     <div style="flex:1"><div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div></div>
     <b class="small">${pct}%</b>
+    <button class="btn sm ${state.timer.open || state.timer.running ? 'primary' : ''}" data-act="tm-toggle" aria-label="Buka Timer Menembak">⏱️ Timer</button>
     <button class="btn sm" data-act="edit-settings" aria-label="Ubah pengaturan">⚙️ Atur</button>
   </div>
+
+  ${state.timer.open ? renderTimerCard() : ''}
+  ${s.matchMode === 'match' ? renderMatchCard(s, true) : ''}
 
   <div class="tabs">${s.archers.map((ar, i) => {
     const t = Engine.archerStats(ar, s); const full = getEnd(s, i, e).length >= s.perEnd;
@@ -1069,7 +1643,10 @@ function renderScore() {
   <div class="card" style="padding:10px 12px">
     <div class="end-nav">
       <button class="icon-btn" data-act="end-prev" ${e <= 0 ? 'disabled' : ''} aria-label="Seri sebelumnya">‹</button>
-      <div class="mid"><b>Seri ${e + 1}</b> <span class="muted">/ ${s.ends}</span><div class="small muted">${esc(archer.name)} · ${esc(archer.category)}</div></div>
+      <div class="mid">
+        <b>Seri ${e + 1}</b> <span class="muted">/ ${s.ends}</span>
+        <div class="small muted">${esc(archer.name)} · ${esc(archer.category)}${sightVal ? ` · 📏 Visir ${esc(s.distance)}: <b>${esc(sightVal)}</b>` : ''}</div>
+      </div>
       <button class="icon-btn" data-act="end-next" ${e >= s.ends - 1 ? 'disabled' : ''} aria-label="Seri berikutnya">›</button>
     </div>
     <div class="slots">${slots}</div>
@@ -1084,17 +1661,23 @@ function renderScore() {
   </div>
 
   <div class="seg" style="margin-bottom:4px">
-    <button data-act="mode" data-m="keys" class="${state.mode === 'keys' ? 'on' : ''}">🔢 Tombol</button>
-    <button data-act="mode" data-m="target" class="${state.mode === 'target' ? 'on' : ''}">🎯 Face target</button>
+    <button data-act="mode" data-m="keys" class="${state.mode === 'keys' ? 'on' : ''}">🔢 Tombol (${s.face === '6ring' ? '5–X' : '1–X'})</button>
+    <button data-act="mode" data-m="target" class="${state.mode === 'target' ? 'on' : ''}">🎯 Face ${s.face === '6ring' ? '6 Ring (5–X)' : '10 Ring (1–X)'}</button>
   </div>
-  ${state.mode === 'keys' ? keypad : `<div class="target-wrap">${targetSVG(s.face, state.hits[hitKey(s, a, e)] || [])}
-     <div class="small muted">Ketuk posisi panah · di luar lingkaran = M</div></div>`}
+  ${state.mode === 'keys' ? keypad : `<div class="target-wrap">${targetSVG(s.face, curHits, prevHits)}
+     <div class="row" style="justify-content:space-between;width:100%;max-width:360px;margin-top:6px">
+       <span class="small muted">${s.face === '6ring' ? 'Face 6 Ring (5–X) · di luar biru = M' : 'Face 10 Ring (1–X) · di luar putih = M'} 🔍</span>
+       <button type="button" class="btn sm" style="min-height:34px;padding:4px 10px;font-size:12px" data-act="toggle-all-hits">${state.showAllHits ? '👁️ Semua seri ✓' : '👁️ Semua seri'}</button>
+     </div></div>`}
 
   <div class="actions">
     <button class="btn" data-act="undo" ${state.undo.some(u => u.sid === s.id) ? '' : 'disabled'}>↶ Undo</button>
     <button class="btn" data-act="del">${state.slot !== null ? '🗑 Hapus' : '🗑 Kosongkan'}</button>
-    <button class="btn primary" data-act="next">Lanjut ›</button>
+    ${allFilled
+      ? `<button class="btn primary" style="background:var(--ok);border-color:var(--ok);color:#fff" data-act="finish-match">🏁 Selesaikan</button>`
+      : `<button class="btn primary" data-act="next">Lanjut ›</button>`}
   </div>
+  ${!allFilled && st.arrows > 0 ? `<button class="btn ghost wide sm" style="margin-top:8px" data-act="finish-match">🏁 Selesaikan Pertandingan Sekarang</button>` : ''}
 
   <details class="card" style="margin-top:12px">
     <summary>📄 Semua seri — ${esc(archer.name)}</summary>
@@ -1103,18 +1686,30 @@ function renderScore() {
   </section>`;
 }
 
-// Gambar face target SVG (warna standar World Archery)
-function targetSVG(face, hits) {
+// Gambar face target SVG (warna standar World Archery + angka ring sesuai 6-ring/10-ring + nomor panah)
+function targetSVG(face, hits, prevHits = [], idAttr = 'id="target" data-act="target"') {
   const rings = face === '6ring' ? [5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const fill = { 1: '#fff', 2: '#fff', 3: '#1d1d1f', 4: '#1d1d1f', 5: '#00B4E4', 6: '#00B4E4', 7: '#F65058', 8: '#F65058', 9: '#FFE552', 10: '#FFE552' };
-  const n = rings.length, xr = face === '6ring' ? 100 / 12 : 5;
+  const n = rings.length, step = 100 / n, xr = face === '6ring' ? 100 / 12 : 5;
   let g = rings.map((v, i) => {
     const r = 100 * (n - i) / n;
-    return `<circle r="${r}" fill="${fill[v]}" stroke="${v === 3 || v === 4 ? '#fff' : '#000'}" stroke-width="0.6"/>`;
+    return `<circle r="${r}" fill="${fill[v]}" stroke="${v === 3 || v === 4 ? '#fff' : '#000'}" stroke-width="${i === 0 ? 1.2 : 0.6}"/>`;
   }).join('');
-  g += `<circle r="${xr}" fill="none" stroke="#000" stroke-width="0.4"/><path d="M-1.5 0H1.5M0 -1.5V1.5" stroke="#000" stroke-width="0.4"/>`;
-  g += hits.map(h => `<circle cx="${h.x}" cy="${h.y}" r="3" fill="#22e06b" stroke="#000" stroke-width="1"/>`).join('');
-  return `<svg id="target" viewBox="-104 -104 208 208" data-act="target" role="img" aria-label="Face target, ketuk untuk memasukkan skor">${g}</svg>`;
+  g += `<circle r="${xr}" fill="none" stroke="#000" stroke-width="0.45"/><path d="M-1.5 0H1.5M0 -1.5V1.5" stroke="#000" stroke-width="0.45"/>`;
+  // Label angka tiap ring agar jelas perbedaan Face 6 Ring (5..10) vs Face 10 Ring (1..10)
+  g += rings.map((v, i) => {
+    const rMid = (n - i - 0.5) * step;
+    const tc = (v === 3 || v === 4 || v === 7 || v === 8) ? 'rgba(255,255,255,.72)' : 'rgba(0,0,0,.55)';
+    const fs = face === '6ring' ? 5.2 : 4.2;
+    return `<text x="${rMid.toFixed(1)}" y="1.5" text-anchor="middle" fill="${tc}" font-size="${fs}" font-weight="800" pointer-events="none">${v}</text>
+      <text x="${(-rMid).toFixed(1)}" y="1.5" text-anchor="middle" fill="${tc}" font-size="${fs}" font-weight="800" pointer-events="none">${v}</text>`;
+  }).join('');
+  g += prevHits.filter(h => h && h.x != null && h.y != null).map(h =>
+    `<circle cx="${h.x}" cy="${h.y}" r="2.2" fill="#00e5ff" fill-opacity=".55" stroke="#000" stroke-width="0.5"/>`).join('');
+  g += hits.map((h, idx) => (h && h.x != null && h.y != null)
+    ? `<g><circle cx="${h.x}" cy="${h.y}" r="4.2" fill="#22e06b" stroke="#000" stroke-width="1"/><text x="${h.x}" y="${h.y + 1.5}" text-anchor="middle" fill="#000" font-size="4.5" font-weight="900">${idx + 1}</text></g>`
+    : '').join('');
+  return `<svg ${idAttr} viewBox="-104 -104 208 208" role="img" aria-label="Face target ${face === '6ring' ? '6 ring (5 sampai X)' : '10 ring (1 sampai X)'}">${g}</svg>`;
 }
 
 // Tabel seri untuk satu pemanah (dipakai di layar skor & papan)
@@ -1137,9 +1732,10 @@ function endsTable(s, a, compact = false) {
     <td colspan="2" class="big">${st.total}</td>${compact ? '' : `<td>${st.tens}</td><td>${st.xs}</td>`}</tr></tfoot></table>`;
 }
 
-// ---- Aksi input skor ----
+// ---- Aksi input skor (dengan penyimpanan permanen titik panah di archer.hits) ----
 function pushUndo(s, a, e, prev) {
-  state.undo.push({ sid: s.id, aid: s.archers[a].id, e, prev: prev.slice() });
+  const prevHits = getHits(s, a, e).map(h => h ? { ...h } : null);
+  state.undo.push({ sid: s.id, aid: s.archers[a].id, e, prev: prev.slice(), prevHits });
   if (state.undo.length > 200) state.undo.shift();
 }
 function pressValue(v, hit) {
@@ -1151,9 +1747,16 @@ function pressValue(v, hit) {
   if (!res.ok) { vibrate([30, 40, 30]); toast(res.reason === 'full' ? 'Seri penuh — ketuk panah untuk koreksi atau tekan Lanjut' : 'Input tidak valid'); return; }
   pushUndo(s, a, e, end);
   setEnd(archer, e, res.end);
-  const k = hitKey(s, a, e);
-  if (hit) (state.hits[k] = state.hits[k] || []).push(hit); else delete state.hits[k];
+  const curHits = getHits(s, a, e).slice();
+  while (curHits.length < end.length) curHits.push({ x: null, y: null, v: end[curHits.length] });
+  const newHit = hit ? { x: hit.x, y: hit.y, v } : { x: null, y: null, v };
+  if (correcting && state.slot >= 0 && state.slot < curHits.length) curHits[state.slot] = newHit;
+  else curHits.push(newHit);
+  const rankVal = val => val === 'X' ? 11 : Engine.points(val);
+  curHits.sort((p, q) => rankVal(q.v) - rankVal(p.v));
+  setHits(archer, e, curHits);
   state.slot = null;
+  s.finished = false;
   vibrate(12);
   touch(s);
   if (!correcting && res.end.length === s.perEnd) advance(s, `${archer.name} · Seri ${e + 1}: ${Engine.endTotal(res.end)}`);
@@ -1165,12 +1768,31 @@ function advance(s, msg) {
   if (a < s.archers.length - 1) a++; else { a = 0; e++; }
   if (e >= s.ends || getEnd(s, a, e).length >= s.perEnd) {
     const nx = firstIncomplete(s);
-    if (!nx) { render(); toast((msg ? msg + ' · ' : '') + '🏁 Pertandingan selesai!', 2600); return; }
+    if (!nx) {
+      render();
+      toast((msg ? msg + ' · ' : '') + '✨ Semua seri lengkap! Tekan "Selesaikan" untuk mengakhiri.', 3200);
+      return;
+    }
     ({ a, e } = nx);
   }
   state.cur = { a, e }; state.slot = null;
   render();
   toast(`${msg ? msg + ' → ' : ''}${s.archers[a].name}, seri ${e + 1}`);
+}
+async function confirmFinishMatch(s) {
+  if (!s) return;
+  const pct = Math.round(Engine.progress(s) * 100);
+  const msg = pct >= 100
+    ? `Semua skor pada "${s.name}" sudah terisi lengkap.\n\nSelesaikan pertandingan ini sekarang?`
+    : `Progres skor saat ini baru ${pct}% (masih ada seri yang kosong).\n\nTetap selesaikan pertandingan "${s.name}" sekarang?`;
+  if (!(await confirmBox(msg, 'Ya, Selesaikan 🏆', false))) return;
+  if (state.timer.running) stopTimer(true);
+  s.finished = true;
+  s.updatedAt = Date.now();
+  Store.save();
+  render();
+  window.scrollTo(0, 0);
+  celebrateFinish(s);
 }
 function doUndo() {
   const s = active(); if (!s) return;
@@ -1181,8 +1803,9 @@ function doUndo() {
   const a = s.archers.findIndex(x => x.id === u.aid);
   if (a < 0) return toast('Pemanah sudah dihapus');
   setEnd(s.archers[a], u.e, u.prev);
-  delete state.hits[hitKey(s, a, u.e)];
+  setHits(s.archers[a], u.e, u.prevHits || []);
   state.cur = { a, e: u.e }; state.slot = null;
+  s.finished = false;
   touch(s); render(); toast('↶ Dibatalkan');
 }
 async function doDelete() {
@@ -1191,14 +1814,16 @@ async function doDelete() {
   if (state.slot !== null) {
     pushUndo(s, a, e, end);
     setEnd(archer, e, end.filter((_, i) => i !== state.slot));
+    setHits(archer, e, getHits(s, a, e).filter((_, i) => i !== state.slot));
     state.slot = null;
   } else {
     if (!end.length) return toast('Seri ini masih kosong');
     if (!(await confirmBox(`Kosongkan seri ${e + 1} milik ${archer.name}?\n(Bisa dibatalkan dengan Undo)`, 'Ya, kosongkan'))) return;
     pushUndo(s, a, e, end);
     setEnd(archer, e, []);
+    setHits(archer, e, []);
   }
-  delete state.hits[hitKey(s, a, e)];
+  s.finished = false;
   touch(s); render();
 }
 function onTargetTap(ev, svg) {
@@ -1212,10 +1837,49 @@ function onTargetTap(ev, svg) {
 /* =========================================================
    9) PAPAN SKOR & KLASEMEN
    ========================================================= */
+// Analisis Sebaran Panah (Arrow Grouping / Heatmap & MPI Sight Advice)
+function renderGroupingCard(face, pts, title = '🎯 Peta Sebaran Panah (Grouping & Heatmap)') {
+  const valid = pts.filter(h => h && typeof h.x === 'number' && typeof h.y === 'number');
+  if (!valid.length) return '';
+  const n = valid.length;
+  const mx = valid.reduce((s, p) => s + p.x, 0) / n;
+  const my = valid.reduce((s, p) => s + p.y, 0) / n;
+  const spread = Math.sqrt(valid.reduce((s, p) => s + Math.hypot(p.x - mx, p.y - my) ** 2, 0) / n);
+  const rings = face === '6ring' ? [5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const fill = { 1: '#fff', 2: '#fff', 3: '#1d1d1f', 4: '#1d1d1f', 5: '#00B4E4', 6: '#00B4E4', 7: '#F65058', 8: '#F65058', 9: '#FFE552', 10: '#FFE552' };
+  const rn = rings.length;
+  let g = rings.map((v, i) => `<circle r="${100 * (rn - i) / rn}" fill="${fill[v]}" stroke="${v === 3 || v === 4 ? '#fff' : '#000'}" stroke-width="0.6"/>`).join('');
+  g += valid.map(h => `<circle cx="${h.x}" cy="${h.y}" r="3.2" fill="#22e06b" fill-opacity=".85" stroke="#000" stroke-width="0.8"/>`).join('');
+  // Lingkaran radius grup & titik pusat MPI (Mean Point of Impact)
+  g += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${Math.max(spread, 4).toFixed(1)}" fill="rgba(255,0,80,.15)" stroke="#ff0055" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  g += `<path d="M${(mx - 6).toFixed(1)} ${my.toFixed(1)}H${(mx + 6).toFixed(1)}M${mx.toFixed(1)} ${(my - 6).toFixed(1)}V${(my + 6).toFixed(1)}" stroke="#ff0055" stroke-width="2"/>`;
+
+  const dx = Math.round(mx), dy = Math.round(my);
+  const dirX = dx > 7 ? `Kanan (+${dx}%)` : dx < -7 ? `Kiri (${dx}%)` : 'Tengah Horizontal';
+  const dirY = dy > 7 ? `Bawah (+${dy}%)` : dy < -7 ? `Atas (${Math.abs(dy)}%)` : 'Tengah Vertikal';
+  const sightHint = (Math.abs(dx) <= 7 && Math.abs(dy) <= 7)
+    ? '✅ Grup sudah sangat terpusat di tengah (Bullseye)!'
+    : `🔧 Saran Visir (Follow the Arrow): Geser pin sight sedikit ke arah ${[dx > 7 ? 'Kanan' : dx < -7 ? 'Kiri' : '', dy > 7 ? 'Bawah' : dy < -7 ? 'Atas' : ''].filter(Boolean).join(' & ')}.`;
+
+  return `<div class="card">
+    <div class="label">${title} (${n} panah)</div>
+    <div class="group-wrap">
+      <svg class="group-svg" viewBox="-104 -104 208 208" aria-label="Peta sebaran anak panah">${g}</svg>
+      <div class="small" style="display:flex;flex-direction:column;gap:6px">
+        <div><b>🎯 Titik Tengah Grup (MPI):</b> ${dirX} · ${dirY}</div>
+        <div><b>⭕ Kerapatan Grup (Radius):</b> ${spread.toFixed(1)}% dari lebar face (${spread < 18 ? 'Sangat Rapat 🏆' : spread < 35 ? 'Cukup Rapat 👍' : 'Masih Menyebar'})</div>
+        <div style="padding:8px 10px;border-radius:10px;background:var(--surface);font-weight:700">${sightHint}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
 function renderBoard() {
   const s = active();
   if (!s) return emptyState('Belum ada pertandingan untuk ditampilkan.');
   const rk = Engine.ranking(s.archers, s), pct = Math.round(Engine.progress(s) * 100);
+  const allSessionHits = [];
+  s.archers.forEach(ar => (ar.hits || []).forEach(hArr => (hArr || []).forEach(h => { if (h && h.x != null) allSessionHits.push(h); })));
   return `<section class="view">
   <div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
   <div class="setup-hero">
@@ -1228,7 +1892,7 @@ function renderBoard() {
     <div class="setup-hero-top">
       <div>
         <h2>📋 ${esc(s.name)}</h2>
-        <p>📅 ${fmtDate(s.date)}${s.location ? ' · 📍 ' + esc(s.location) : ''}</p>
+        <p>📅 ${fmtDate(s.date)}${s.location ? ' · 📍 ' + esc(s.location) : ''}${s.weather ? ' · ' + esc(s.weather) : ''}</p>
       </div>
       <span class="hero-pill ${s.finished ? 'gold' : ''}">${s.finished ? '🏁 Selesai' : '⏳ ' + pct + '%'}</span>
     </div>
@@ -1236,13 +1900,18 @@ function renderBoard() {
       <span class="hero-pill gold">🎯 ${esc(groupLabel(s))} (${s.ends * s.perEnd} panah)</span>
       <span class="hero-pill">⭕ ${s.face === '6ring' ? 'Face 6 Ring' : 'Face 10 Ring'}</span>
       ${s.distance ? `<span class="hero-pill">📏 ${esc(s.distance)}</span>` : ''}
+      ${s.matchMode === 'match' ? `<span class="hero-pill gold">⚔️ Mode Aduan</span>` : ''}
     </div>
+    ${s.notes ? `<div class="small" style="margin-top:8px;opacity:.92;position:relative;z-index:1">📌 <i>${esc(s.notes)}</i></div>` : ''}
     <div class="grid3 no-print" style="margin-top:12px;position:relative;z-index:1">
       <button class="btn sm" data-act="csv">⬇️ CSV</button>
       <button class="btn sm" data-act="print">🖨️ PDF</button>
       <button class="btn sm" data-act="copy">💬 Salin WA</button>
     </div>
   </div>
+
+  ${s.matchMode === 'match' ? renderMatchCard(s, true) : ''}
+  ${allSessionHits.length ? renderGroupingCard(s.face, allSessionHits, '🎯 Sebaran Panah Sesi Ini') : ''}
 
   <div class="card">
     <div class="label">🏆 Klasemen</div>
@@ -1351,6 +2020,16 @@ function renderStats() {
   const useAvg = state.statFmt === 'all';
   const trend = entries.slice(-20).map(x => ({ y: useAvg ? +x.st.avg.toFixed(2) : x.st.total, label: fmtDate(x.s.date) }));
 
+  // Kumpulkan semua titik face target milik pemanah terpilih
+  const archerHits = [];
+  let hitFace = 'full';
+  entries.forEach(x => {
+    hitFace = x.s.face;
+    (x.a.hits || []).forEach(hArr => (hArr || []).forEach(h => { if (h && h.x != null) archerHits.push(h); }));
+  });
+  const sm = (Store.data.sightMarks && Store.data.sightMarks[state.statName]) || {};
+
+  const allSixRing = entries.length > 0 && entries.every(x => x.s.face === '6ring');
   return `<section class="view">
   <div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
   <div class="setup-hero">
@@ -1363,7 +2042,7 @@ function renderStats() {
     <div class="setup-hero-top">
       <div>
         <h2>📈 Statistik & Performa</h2>
-        <p>Analisis akurasi, tren skor & rekor pribadi</p>
+        <p>Analisis akurasi, grouping panah, visir & rekor pribadi</p>
       </div>
       <span class="hero-pill gold">🏹 ${arrows} Panah</span>
     </div>
@@ -1379,8 +2058,20 @@ function renderStats() {
     <div class="stat"><b>${arrows ? Math.round(tens / arrows * 100) : 0}%</b><span>10+X</span></div>
     <div class="stat"><b>${xs}</b><span>Jumlah X</span></div>
   </div>
+  ${archerHits.length ? renderGroupingCard(hitFace, archerHits, `🎯 Heatmap & Analisis Grouping — ${names.get(state.statName)}`) : ''}
   <div class="card"><div class="label">Tren ${useAvg ? 'rata-rata per panah' : 'skor total'} per sesi</div>${lineChart(trend)}</div>
-  <div class="card"><div class="label">Distribusi skor</div>${barChart(dist, arrows)}</div>
+  <div class="card"><div class="label">Distribusi skor</div>${barChart(dist, arrows, allSixRing ? '6ring' : 'full')}</div>
+  <div class="card">
+    <div class="label">📏 Catatan Setelan Visir (Sight Marks) & Peralatan — ${esc(names.get(state.statName))}</div>
+    <div class="small muted">Simpan angka visir per jarak agar otomatis tampil saat menembak di jarak tersebut.</div>
+    <div class="sight-grid">
+      ${SIGHT_DISTS.map(dist => `<label class="sight-item"><span>🎯 ${dist}</span>
+        <input data-sight="${dist}" value="${esc(sm[dist] || '')}" placeholder="mis. 3.8" maxlength="14"></label>`).join('')}
+    </div>
+    <label class="fld" style="margin-top:10px"><span>🏹 Spesifikasi Busur / Anak Panah / Catatan</span>
+      <input data-sight="notes" value="${esc(sm.notes || '')}" placeholder="Mis. Riser 25&quot;, Limbs 38 lbs, Spine 600, Brace height 22 cm" maxlength="140">
+    </label>
+  </div>
   <div class="card"><div class="label">🏅 Rekor pribadi (sesi lengkap)</div>
     ${pb.size ? `<div class="table-wrap"><table><thead><tr><th class="l">Format</th><th>Skor</th><th>10+X</th><th>X</th><th class="l">Tanggal</th></tr></thead><tbody>
       ${[...pb.values()].map(x => `<tr><td class="l">${esc(groupLabel(x.s))}</td><td class="big">${x.st.total}</td><td>${x.st.tens}</td><td>${x.st.xs}</td><td class="l small">${fmtDate(x.s.date)}</td></tr>`).join('')}
@@ -1401,9 +2092,9 @@ function lineChart(pts) {
     ${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.y)}" r="4" fill="var(--accent)"><title>${p.label}: ${p.y}</title></circle>`).join('')}
     <text x="${P.l}" y="${H - 6}">${esc(pts[0].label)}</text><text x="${W - P.r}" y="${H - 6}" text-anchor="end">${esc(pts[pts.length - 1].label)}</text></svg>`;
 }
-function barChart(dist, n) {
+function barChart(dist, n, face = 'full') {
   if (!n) return '<p class="muted small">Belum ada data.</p>';
-  const vals = Engine.VALUES, W = 320, H = 170, bw = W / vals.length, max = Math.max(...vals.map(v => dist[v]), 1);
+  const vals = Engine.allowedValues(face), W = 320, H = 170, bw = W / vals.length, max = Math.max(...vals.map(v => dist[v]), 1);
   const col = { 'v-gold': '#FFE552', 'v-red': '#F65058', 'v-blue': '#00B4E4', 'v-black': '#1d1d1f', 'v-white': '#ffffff', 'v-miss': '#7a828c' };
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribusi skor">${vals.map((v, i) => {
     const h = dist[v] / max * (H - 48), xx = i * bw + 3, yy = H - 20 - h;
@@ -1440,8 +2131,15 @@ function sessionCSV(s) {
 }
 function waText(s) {
   const rk = Engine.ranking(s.archers, s), medal = ['🥇', '🥈', '🥉'];
-  let t = `🎯 *${s.name}*\n📅 ${fmtDate(s.date)}${s.location ? ' · 📍 ' + s.location : ''}\n🏹 ${groupLabel(s)} (${s.ends * s.perEnd} panah)\n`;
+  let t = `🎯 *${s.name}*\n📅 ${fmtDate(s.date)}${s.location ? ' · 📍 ' + s.location : ''}${s.weather ? ' · ' + s.weather : ''}\n🏹 ${groupLabel(s)} (${s.ends * s.perEnd} panah)\n`;
+  if (s.notes) t += `📌 _${s.notes}_\n`;
   if (!s.finished) t += `⏳ Progres ${Math.round(Engine.progress(s) * 100)}%\n`;
+  const ms = Engine.matchStatus(s);
+  if (ms) {
+    t += `\n⚔️ *Hasil Aduan (${ms.isSet ? 'Sistem Set' : 'Akumulasi'})*\n`;
+    t += `${s.archers[0].name} *${ms.p0}* : *${ms.p1}* ${s.archers[1].name}\n`;
+    if (ms.winner !== null) t += `🏆 Pemenang: *${s.archers[ms.winner].name}*\n`;
+  }
   t += `\n*Klasemen*\n`;
   rk.forEach(r => {
     t += `${medal[r.rank - 1] || r.rank + '.'} ${r.archer.name}${r.archer.club ? ' (' + r.archer.club + ')' : ''} — *${r.stats.total}*\n`;
@@ -1494,6 +2192,19 @@ document.addEventListener('click', async ev => {
     case 'fmt': chooseFormat(t.dataset.id); break;
     case 'per': state.draft.perEnd = +t.dataset.n; render(); break;
     case 'face': state.draft.face = t.dataset.v; render(); break;
+    case 'match-mode': {
+      const d = state.draft;
+      d.matchMode = t.dataset.m;
+      if (d.matchMode === 'match') {
+        d.ends = 5; d.perEnd = 3;
+        const cat = d.archers[0] ? d.archers[0].category : 'Recurve';
+        d.matchSys = cat === 'Compound' ? 'cum' : 'set';
+        while (d.archers.length < 2) d.archers.push({ id: uid(), name: '', club: '', category: cat });
+      }
+      render(); break;
+    }
+    case 'match-sys': state.draft.matchSys = t.dataset.s; render(); break;
+    case 'weather': state.draft.weather = state.draft.weather === t.dataset.w ? '' : t.dataset.w; render(); break;
     case 'step-ends':
       state.draft.ends = clamp((parseInt(state.draft.ends, 10) || 1) + (+t.dataset.d), 1, MAX_ENDS);
       render(); break;
@@ -1520,9 +2231,31 @@ document.addEventListener('click', async ev => {
     case 'start': commitSetup(); break;
     case 'cancel-edit': state.draft = null; go(s ? 'score' : 'history'); break;
     case 'edit-settings': if (s) { state.draft = draftFromSession(s, true); go('setup'); } break;
-    // --- Skor ---
+    // --- Timer Menembak ---
+    case 'tm-toggle': state.timer.open = !state.timer.open; render(); break;
+    case 'tm-start': startTimer(true); break;
+    case 'tm-pause': stopTimer(false); break;
+    case 'tm-reset': stopTimer(true); break;
+    case 'tm-sound': state.timer.sound = !state.timer.sound; render(); break;
+    case 'tm-set': state.timer.preset = +t.dataset.sec; stopTimer(true); break;
+    case 'tm-prep': state.timer.prep = state.timer.prep ? 0 : 10; render(); break;
+    // --- Skor & Aduan ---
     case 'val': pressValue(t.dataset.v); break;
-    case 'target': onTargetTap(ev, t); break;
+    case 'toggle-all-hits': state.showAllHits = !state.showAllHits; render(); break;
+    case 'so-close': if (s) {
+      s.shootOff = Object.assign(s.shootOff || {}, { closest: +t.dataset.w });
+      touch(s); render();
+    } break;
+    // --- Selebrasi & Selesaikan Pertandingan ---
+    case 'finish-match': if (s) confirmFinishMatch(s); break;
+    case 'reopen-score': if (s) { s.finished = false; touch(s); render(); toast('✏️ Mode edit skor dibuka kembali'); } break;
+    case 'celeb-open': if (s) celebrateFinish(s); break;
+    case 'celeb-close': $('#celebModal').classList.remove('show'); break;
+    case 'celeb-board': $('#celebModal').classList.remove('show'); go('board'); break;
+    case 'celeb-wa': if (s) {
+      const text = waText(s);
+      if (await copyText(text)) toast('Hasil disalin — tempel di WhatsApp 💬');
+    } break;
     case 'slot': {
       const i = +t.dataset.i, end = getEnd(s, state.cur.a, state.cur.e);
       state.slot = (i < end.length && state.slot !== i) ? i : null; render(); break;
@@ -1578,6 +2311,13 @@ function syncSetupHero() {
 }
 document.addEventListener('input', ev => {
   const t = ev.target, d = state.draft;
+  if (t.dataset.sight && state.statName) {
+    if (!Store.data.sightMarks) Store.data.sightMarks = {};
+    if (!Store.data.sightMarks[state.statName]) Store.data.sightMarks[state.statName] = {};
+    Store.data.sightMarks[state.statName][t.dataset.sight] = t.value;
+    Store.save();
+    return;
+  }
   if (!d || state.view !== 'setup') return;
   if (t.dataset.field) {
     const f = t.dataset.field;
@@ -1594,6 +2334,14 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', ev => {
   const t = ev.target, d = state.draft;
+  if (t.dataset.so) {
+    const s = active();
+    if (s) {
+      s.shootOff = Object.assign(s.shootOff || {}, { [t.dataset.so]: t.value, closest: null });
+      touch(s); render();
+    }
+    return;
+  }
   if (d && state.view === 'setup') {
     if (t.dataset.field === 'face') d.face = t.value;
     if (t.dataset.field === 'ends') { d.ends = clamp(d.ends, 1, MAX_ENDS); t.value = d.ends; }
@@ -1603,6 +2351,52 @@ document.addEventListener('change', ev => {
   if (t.dataset.stat === 'name') { state.statName = t.value; state.statFmt = 'all'; render(); }
   if (t.dataset.stat === 'fmt') { state.statFmt = t.value; render(); }
 });
+
+// ---- Kaca Pembesar (Magnifier Loupe) saat menyentuh/menggeser Face Target ----
+let loupeDrag = null;
+function calcTargetPoint(ev, svg) {
+  const r = svg.getBoundingClientRect(), k = 208 / r.width;
+  const x = (ev.clientX - r.left) * k - 104, y = (ev.clientY - r.top) * k - 104;
+  const s = active();
+  const v = s ? Engine.ringFromRadius(Math.hypot(x, y) / 100, s.face) : 'M';
+  return { x, y, v, clientX: ev.clientX, clientY: ev.clientY };
+}
+function updateLoupe(pt) {
+  const lp = $('#loupe'), s = active();
+  if (!lp || !s) return;
+  const { a, e } = state.cur;
+  const inner = targetSVG(s.face, getHits(s, a, e), [], '')
+    .replace('viewBox="-104 -104 208 208"', `viewBox="${(pt.x - 24).toFixed(1)} ${(pt.y - 24).toFixed(1)} 48 48"`);
+  lp.innerHTML = `${inner}<div class="loupe-cross"></div><span class="loupe-badge ${valClass(pt.v)}">${pt.v}</span>`;
+  lp.style.left = `${pt.clientX}px`;
+  lp.style.top = `${Math.max(75, pt.clientY)}px`;
+  lp.classList.add('on');
+}
+document.addEventListener('pointerdown', ev => {
+  const svg = ev.target.closest('#target');
+  if (!svg) return;
+  ev.preventDefault();
+  try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+  loupeDrag = { svg, pid: ev.pointerId, pt: calcTargetPoint(ev, svg) };
+  updateLoupe(loupeDrag.pt);
+});
+document.addEventListener('pointermove', ev => {
+  if (!loupeDrag || ev.pointerId !== loupeDrag.pid) return;
+  ev.preventDefault();
+  loupeDrag.pt = calcTargetPoint(ev, loupeDrag.svg);
+  updateLoupe(loupeDrag.pt);
+});
+function finishLoupe(ev, cancel = false) {
+  if (!loupeDrag || (ev && ev.pointerId !== loupeDrag.pid)) return;
+  const { pt } = loupeDrag;
+  loupeDrag = null;
+  const lp = $('#loupe'); if (lp) lp.classList.remove('on');
+  if (!cancel && pt) {
+    pressValue(pt.v, pt.v === 'M' ? null : { x: +pt.x.toFixed(1), y: +pt.y.toFixed(1) });
+  }
+}
+document.addEventListener('pointerup', ev => finishLoupe(ev, false));
+document.addEventListener('pointercancel', ev => finishLoupe(ev, true));
 
 // Impor cadangan JSON (digabung, tidak menimpa sesi dengan id sama)
 $('#importFile').addEventListener('change', async ev => {
@@ -1654,8 +2448,8 @@ try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () =
   if (sp) {
     setTimeout(() => {
       sp.classList.add('hide');
-      setTimeout(() => sp.remove(), 500);
-    }, 1200);
+      setTimeout(() => sp.remove(), 750);
+    }, 2800);
   }
 })();
 
