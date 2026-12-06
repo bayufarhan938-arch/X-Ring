@@ -239,14 +239,47 @@ details[open] summary::after{transform:rotate(180deg)}
 .slots{display:flex;justify-content:center;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
 .slot{width:52px;height:52px;font-size:20px;padding:0;transition:transform .12s}
 .slot.sel{outline:4px solid var(--accent);outline-offset:2px;transform:scale(1.08)}
+.slot.pop{animation:slotJelly .42s cubic-bezier(.34,1.56,.64,1)}
+@keyframes slotJelly{
+  0%{transform:scale(.6)}
+  45%{transform:scale(1.22) rotate(-4deg)}
+  75%{transform:scale(.94) rotate(2deg)}
+  100%{transform:scale(1) rotate(0)}
+}
 .end-sum{display:flex;justify-content:space-around;text-align:center;gap:6px;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
 .end-sum div{font-size:12px;color:var(--muted);font-weight:600}
 .end-sum b{display:block;font-size:20px;color:var(--text)}
 .hint{text-align:center;font-size:13px;color:var(--accent);font-weight:700;min-height:18px}
 .keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
-.key{height:66px;border-radius:16px;font-size:28px;font-weight:900;border-width:3px;transition:transform .07s,filter .07s}
-.key:active{transform:scale(.93);filter:brightness(.9)}
+.key{height:66px;border-radius:16px;font-size:28px;font-weight:900;border-width:3px;transition:transform .12s cubic-bezier(.34,1.56,.64,1),filter .08s}
+.key:active{transform:scale(.88) rotate(-2deg);filter:brightness(.92)}
 .key small{font-size:11px;font-weight:700;display:block;margin-top:-4px}
+
+/* ---------- Efek Lucu Input Skor (Floating Pop & Sparkles) ---------- */
+.score-pop{position:fixed;left:0;top:0;z-index:95;pointer-events:none;white-space:nowrap;
+  padding:5px 12px;border-radius:99px;font-size:14px;font-weight:900;letter-spacing:.02em;
+  box-shadow:0 6px 16px rgba(0,0,0,.22);border:2px solid rgba(0,0,0,.18);
+  animation:scoreFloat .88s cubic-bezier(.22,1,.36,1) forwards}
+.score-pop.wobble{animation:scoreWobble .9s ease-out forwards}
+.score-spark{position:fixed;left:0;top:0;z-index:94;pointer-events:none;font-size:16px;line-height:1;
+  animation:sparkBurst .72s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes scoreFloat{
+  0%{opacity:0;transform:translate(-50%,-10px) scale(.45) rotate(-6deg)}
+  22%{opacity:1;transform:translate(-50%,-36px) scale(1.12) rotate(3deg)}
+  55%{opacity:1;transform:translate(-50%,-62px) scale(1) rotate(0)}
+  100%{opacity:0;transform:translate(-50%,-96px) scale(.88) rotate(2deg)}
+}
+@keyframes scoreWobble{
+  0%{opacity:0;transform:translate(-50%,-8px) scale(.5)}
+  20%{opacity:1;transform:translate(-50%,-30px) scale(1.1) rotate(-10deg)}
+  40%{transform:translate(-50%,-45px) scale(1.04) rotate(10deg)}
+  60%{transform:translate(-50%,-58px) scale(1) rotate(-6deg)}
+  100%{opacity:0;transform:translate(-50%,-82px) scale(.85) rotate(8deg)}
+}
+@keyframes sparkBurst{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.5) rotate(0)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--sx,0px)),calc(-50% + var(--sy,-50px))) scale(1.15) rotate(var(--sr,120deg))}
+}
 .actions{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}
 .target-wrap{position:relative;display:flex;flex-direction:column;align-items:center;margin:10px 0}
 #target{width:min(100%,360px);height:auto;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
@@ -754,12 +787,12 @@ const FORMATS = {
   outdoor70:  { label: 'Outdoor 70 m',  desc: 'Recurve · 12 × 6 (720)',     icon: '🌿', distance: '70 m', ends: 12, perEnd: 6, face: 'full',  cat: 'Recurve' },
   compound50: { label: '50 m Compound', desc: '12 × 6 · face 80 cm 6 ring', icon: '⚙️', distance: '50 m', ends: 12, perEnd: 6, face: '6ring', cat: 'Compound' },
   m30:        { label: '30 m Standar',  desc: '12 seri × 3 · face 80 cm',   icon: '🎯', distance: '30 m', ends: 12, perEnd: 3, face: 'full',  cat: 'Recurve' },
-  custom:     { label: 'Custom Bebas',  desc: 'Atur jarak, seri & target sendiri', icon: '✨', distance: '', ends: 10, perEnd: 6, face: 'full',  cat: null }
+  custom:     { label: 'Custom Bebas',  desc: 'Atur jarak, seri & target sendiri', icon: '✨', distance: '', ends: 1, perEnd: 6, face: 'full',  cat: null }
 };
 const CATEGORIES = ['Recurve', 'Compound', 'Barebow', 'Tradisional'];
 const CAT_ICONS = { Recurve: '🏹', Compound: '⚙️', Barebow: '🪵', Tradisional: '🪶' };
 const WEATHERS = ['☀️ Cerah', '⛅ Berawan', '💨 Berangin', '🌧️ Hujan', '🏛️ Indoor'];
-const SIGHT_DISTS = ['10 m', '18 m', '25 m', '30 m', '40 m', '50 m', '60 m', '70 m', '90 m'];
+const SIGHT_DISTS = ['18 m', '30 m', '50 m', '70 m'];
 const ARCHER_COLORS = ['v-gold', 'v-red', 'v-blue', 'v-black', 'v-gold', 'v-red', 'v-blue', 'v-black'];
 const MAX_ARCHERS = 8, MAX_ENDS = 50;
 
@@ -1237,6 +1270,8 @@ function chooseFormat(id) {
   if (id !== 'custom') {
     Object.assign(d, { distance: p.distance, ends: p.ends, perEnd: p.perEnd, face: p.face });
     if (!d.editId) d.archers.forEach(a => { if (a.category === prevCat) a.category = p.cat; });
+  } else if (!d.editId) {
+    d.ends = 1;
   }
   render();
 }
@@ -1741,7 +1776,51 @@ function pushUndo(s, a, e, prev) {
   state.undo.push({ sid: s.id, aid: s.archers[a].id, e, prev: prev.slice(), prevHits });
   if (state.undo.length > 200) state.undo.shift();
 }
-function pressValue(v, hit) {
+// ---- Efek Lucu Saat Menekan Tombol Skor / Face Target ----
+function spawnScoreEffect(v, cx, cy) {
+  const x = typeof cx === 'number' ? clamp(cx, 64, window.innerWidth - 64) : window.innerWidth / 2;
+  const y = typeof cy === 'number' ? clamp(cy, 90, window.innerHeight - 80) : window.innerHeight * 0.55;
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const cfg = {
+    X:    { msgs: ['🎯 BULLSEYE! 🔥', '👑 X-RING! ✨', '⚡ DEWA PANAH! 🎯'], sparks: ['✨', '⭐', '🔥', '🎯', '💛'], n: 7 },
+    '10': { msgs: ['🌟 MANTAP 10! 💯', '🔥 KEREN BANGET!', '✨ TEPAT SASARAN!'], sparks: ['✨', '⭐', '💛', '🎯'], n: 5 },
+    '9':  { msgs: ['💛 NYARIS 10! 👍', '✨ BAGUS! 9!', '🎯 MANTUL! 💛'], sparks: ['💛', '✨', '👍'], n: 3 },
+    '8':  { msgs: ['❤️ NICE! TERUSKAN!', '🎯 MASIH AMAN! ❤️', '🔥 FOKUS LAGI!'], sparks: ['❤️', '🎯'], n: 2 },
+    '7':  { msgs: ['❤️ OKE! LANJUT!', '🎯 BAGUS! ❤️', '💪 GAS TERUS!'], sparks: ['❤️', '✨'], n: 2 },
+    '6':  { msgs: ['💙 SANTAI, ATUR NAPAS!', '🏹 OKE LAH! 💙', '💪 YUK KE EMAS!'], sparks: ['💙'], n: 1 },
+    '5':  { msgs: ['💙 MASIH KENA! 🏹', '🌬️ HATI-HATI ANGIN!', '💪 SEMANGAT!'], sparks: ['💙'], n: 1 },
+    '4':  { msgs: ['🖤 WADUH! ANGIN YA? 🌬️', '💪 YUK FOKUS LAGI!', '😅 SABAR, NEXT EMAS!'], sparks: ['💨'], n: 1 },
+    '3':  { msgs: ['🖤 SANTAI AJA! 💪', '😅 HAMPIR KELUAR!', '🏹 TARIK NAPAS DULU!'], sparks: ['💨'], n: 1 },
+    '2':  { msgs: ['🤍 NYARIS MISS! 😅', '😂 YANG PENTING KENA!', '💨 HAMPIR LEWAT!'], sparks: ['😅'], n: 2 },
+    '1':  { msgs: ['🤍 SELAMAT DARI MISS! 😂', '😅 TIPIS BANGET!', '🙏 SYUKUR MASIH KENA!'], sparks: ['😅'], n: 2 },
+    M:    { msgs: ['💨 WUUUSSSH! 😂', '🙈 ANGINNYA KENCENG!', '👻 PANAHNYA KABUR!'], sparks: ['💨', '😂', '🍃'], n: 4, wobble: true }
+  }[v] || { msgs: [v], sparks: ['✨'], n: 1 };
+
+  const pop = document.createElement('div');
+  pop.className = `score-pop ${valClass(v)}${cfg.wobble ? ' wobble' : ''}`;
+  pop.textContent = pick(cfg.msgs);
+  pop.style.left = `${x}px`;
+  pop.style.top = `${y}px`;
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 920);
+
+  for (let i = 0; i < cfg.n; i++) {
+    const sp = document.createElement('span');
+    sp.className = 'score-spark';
+    sp.textContent = cfg.sparks[i % cfg.sparks.length];
+    const ang = (Math.PI * 2 * i) / cfg.n + (Math.random() - 0.5) * 0.6;
+    const dist = 36 + Math.random() * 44;
+    sp.style.left = `${x}px`;
+    sp.style.top = `${y}px`;
+    sp.style.setProperty('--sx', `${(Math.cos(ang) * dist).toFixed(0)}px`);
+    sp.style.setProperty('--sy', `${(Math.sin(ang) * dist - 22).toFixed(0)}px`);
+    sp.style.setProperty('--sr', `${Math.round((Math.random() - 0.5) * 240)}deg`);
+    document.body.appendChild(sp);
+    setTimeout(() => sp.remove(), 760);
+  }
+}
+
+function pressValue(v, hit, origin) {
   const s = active(); if (!s) return;
   if (!Engine.allowedValues(s.face).includes(v)) { toast('Nilai tidak berlaku untuk face ini'); return; }
   const { a, e } = state.cur, archer = s.archers[a], end = getEnd(s, a, e);
@@ -1760,7 +1839,8 @@ function pressValue(v, hit) {
   setHits(archer, e, curHits);
   state.slot = null;
   s.finished = false;
-  vibrate(12);
+  vibrate(v === 'X' ? [15, 30, 20] : v === 'M' ? [35, 35] : 12);
+  spawnScoreEffect(v, origin && origin.x, origin && origin.y);
   touch(s);
   if (!correcting && res.end.length === s.perEnd) advance(s, `${archer.name} · Seri ${e + 1}: ${Engine.endTotal(res.end)}`);
   else render();
@@ -2079,12 +2159,11 @@ function renderStats() {
   const useAvg = state.statFmt === 'all';
   const trend = entries.slice(-20).map(x => ({ y: useAvg ? +x.st.avg.toFixed(2) : x.st.total, label: fmtDate(x.s.date) }));
 
-  // Kumpulkan semua titik panah milik pemanah terpilih (Face Target + input Tombol)
-  const archerHits = [];
-  let hitFace = 'full';
+  // Pisahkan titik panah untuk Face 10 Ring dan Face 6 Ring agar heatmap & analisis grouping akurat
+  const hits10 = [], hits6 = [];
   entries.forEach(x => {
-    hitFace = x.s.face;
-    archerHits.push(...collectArcherHits(x.s, x.a));
+    const targetArr = x.s.face === '6ring' ? hits6 : hits10;
+    targetArr.push(...collectArcherHits(x.s, x.a));
   });
   const sm = (Store.data.sightMarks && Store.data.sightMarks[state.statName]) || {};
 
@@ -2117,20 +2196,18 @@ function renderStats() {
     <div class="stat"><b>${arrows ? Math.round(tens / arrows * 100) : 0}%</b><span>10+X</span></div>
     <div class="stat"><b>${xs}</b><span>Jumlah X</span></div>
   </div>
-  ${archerHits.length ? renderGroupingCard(hitFace, archerHits, `🎯 Heatmap & Analisis Grouping — ${names.get(state.statName)}`) : ''}
+  ${hits10.length ? renderGroupingCard('full', hits10, `🎯 Heatmap & Grouping (Face 10 Ring · 1–X) — ${names.get(state.statName)}`) : ''}
+  ${hits6.length ? renderGroupingCard('6ring', hits6, `🎯 Heatmap & Grouping (Face 6 Ring · 5–X) — ${names.get(state.statName)}`) : ''}
   <div class="card"><div class="label">Tren ${useAvg ? 'rata-rata per panah' : 'skor total'} per sesi</div>${lineChart(trend)}</div>
   <div class="card"><div class="label">Distribusi skor</div>${barChart(dist, arrows, allSixRing ? '6ring' : 'full')}</div>
-  <div class="card">
-    <div class="label">📏 Catatan Setelan Visir (Sight Marks) & Peralatan — ${esc(names.get(state.statName))}</div>
-    <div class="small muted">Simpan angka visir per jarak agar otomatis tampil saat menembak di jarak tersebut.</div>
-    <div class="sight-grid">
-      ${SIGHT_DISTS.map(dist => `<label class="sight-item"><span>🎯 ${dist}</span>
-        <input data-sight="${dist}" value="${esc(sm[dist] || '')}" placeholder="mis. 3.8" maxlength="14"></label>`).join('')}
+  <details class="card">
+    <summary><span>📏 Setelan Visir ${SIGHT_DISTS.filter(d => sm[d]).map(d => `· ${d}: ${esc(sm[d])}`).join(' ') || '<span class="small muted" style="font-weight:500">(opsional)</span>'}</span></summary>
+    <div class="sight-grid" style="margin-top:10px">
+      ${SIGHT_DISTS.map(dist => `<label class="sight-item"><span>${dist}</span>
+        <input data-sight="${dist}" value="${esc(sm[dist] || '')}" placeholder="0.0" maxlength="10"></label>`).join('')}
     </div>
-    <label class="fld" style="margin-top:10px"><span>🏹 Spesifikasi Busur / Anak Panah / Catatan</span>
-      <input data-sight="notes" value="${esc(sm.notes || '')}" placeholder="Mis. Riser 25&quot;, Limbs 38 lbs, Spine 600, Brace height 22 cm" maxlength="140">
-    </label>
-  </div>
+    <input class="inp" style="margin-top:8px;min-height:40px;font-size:14px" data-sight="notes" value="${esc(sm.notes || '')}" placeholder="Catatan busur / panah (opsional)" maxlength="100">
+  </details>
   <div class="card"><div class="label">🏅 Rekor pribadi (sesi lengkap)</div>
     ${pb.size ? `<div class="table-wrap"><table><thead><tr><th class="l">Format</th><th>Skor</th><th>10+X</th><th>X</th><th class="l">Tanggal</th></tr></thead><tbody>
       ${[...pb.values()].map(x => `<tr><td class="l">${esc(groupLabel(x.s))}</td><td class="big">${x.st.total}</td><td>${x.st.tens}</td><td>${x.st.xs}</td><td class="l small">${fmtDate(x.s.date)}</td></tr>`).join('')}
@@ -2299,7 +2376,11 @@ document.addEventListener('click', async ev => {
     case 'tm-set': state.timer.preset = +t.dataset.sec; stopTimer(true); break;
     case 'tm-prep': state.timer.prep = state.timer.prep ? 0 : 10; render(); break;
     // --- Skor & Aduan ---
-    case 'val': pressValue(t.dataset.v); break;
+    case 'val': {
+      const r = t.getBoundingClientRect();
+      pressValue(t.dataset.v, null, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      break;
+    }
     case 'toggle-all-hits': state.showAllHits = !state.showAllHits; render(); break;
     case 'so-close': if (s) {
       s.shootOff = Object.assign(s.shootOff || {}, { closest: +t.dataset.w });
@@ -2484,7 +2565,7 @@ function finishLoupe(ev, cancel = false) {
   const { pt, moved, aiming } = loupeDrag;
   cancelLoupe();
   if (!cancel && pt && (aiming || !moved)) {
-    pressValue(pt.v, pt.v === 'M' ? null : { x: +pt.x.toFixed(1), y: +pt.y.toFixed(1) });
+    pressValue(pt.v, pt.v === 'M' ? null : { x: +pt.x.toFixed(1), y: +pt.y.toFixed(1) }, { x: pt.clientX, y: pt.clientY });
   }
 }
 document.addEventListener('pointerup', ev => finishLoupe(ev, false));
