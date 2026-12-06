@@ -249,7 +249,7 @@ details[open] summary::after{transform:rotate(180deg)}
 .key small{font-size:11px;font-weight:700;display:block;margin-top:-4px}
 .actions{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}
 .target-wrap{position:relative;display:flex;flex-direction:column;align-items:center;margin:10px 0}
-#target{width:min(100%,360px);height:auto;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+#target{width:min(100%,360px);height:auto;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .finish{background:var(--ok);color:#fff;border-radius:12px;padding:12px;font-weight:800;text-align:center;margin-bottom:10px}
 
 /* ---------- 1) Magnifier Loupe (Kaca Pembesar Face Target) ---------- */
@@ -1560,6 +1560,8 @@ function renderScore() {
   // Jika pertandingan sudah diselesaikan: sembunyikan papan input skor, tampilkan notifikasi selesai & hasil skor
   if (s.finished) {
     const rk = Engine.ranking(s.archers, s);
+    const finHits = [];
+    s.archers.forEach(ar => finHits.push(...collectArcherHits(s, ar)));
     return `<section class="view">
     <div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
     <div class="finish" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px">
@@ -1573,6 +1575,7 @@ function renderScore() {
     </div>
 
     ${s.matchMode === 'match' ? renderMatchCard(s, false) : ''}
+    ${finHits.length ? renderGroupingCard(s.face, finHits, '🎯 Sebaran Panah Sesi Ini') : ''}
 
     <div class="card">
       <div class="label">🏆 Hasil Akhir & Klasemen</div>
@@ -1666,7 +1669,7 @@ function renderScore() {
   </div>
   ${state.mode === 'keys' ? keypad : `<div class="target-wrap">${targetSVG(s.face, curHits, prevHits)}
      <div class="row" style="justify-content:space-between;width:100%;max-width:360px;margin-top:6px">
-       <span class="small muted">${s.face === '6ring' ? 'Face 6 Ring (5–X) · di luar biru = M' : 'Face 10 Ring (1–X) · di luar putih = M'} 🔍</span>
+       <span class="small muted">Ketuk untuk skor · Tahan untuk zoom 🔍 · Geser untuk scroll</span>
        <button type="button" class="btn sm" style="min-height:34px;padding:4px 10px;font-size:12px" data-act="toggle-all-hits">${state.showAllHits ? '👁️ Semua seri ✓' : '👁️ Semua seri'}</button>
      </div></div>`}
 
@@ -1837,39 +1840,95 @@ function onTargetTap(ev, svg) {
 /* =========================================================
    9) PAPAN SKOR & KLASEMEN
    ========================================================= */
+// Helper: kumpulkan titik panah (baik dari Face Target maupun estimasi ring dari input Tombol)
+function hashNum(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) / 4294967295;
+}
+function synthHitForValue(v, face, seed) {
+  if (!v || v === 'M') return null;
+  const n = face === '6ring' ? 6 : 10, step = 100 / n, xr = face === '6ring' ? 100 / 12 : 5;
+  let rMin = 0, rMax = xr * 0.85;
+  if (v !== 'X') {
+    const pts = Engine.points(v);
+    if (pts <= 0) return null;
+    const idx = clamp(10 - pts, 0, n - 1);
+    rMin = idx === 0 ? xr : idx * step;
+    rMax = (idx + 1) * step;
+  }
+  const u1 = hashNum(seed + '|r'), u2 = hashNum(seed + '|a');
+  const r = rMin + (rMax - rMin) * (0.18 + 0.64 * u1);
+  const ang = u2 * Math.PI * 2;
+  return { x: +(Math.cos(ang) * r).toFixed(1), y: +(Math.sin(ang) * r).toFixed(1), v, approx: true };
+}
+function collectArcherHits(s, archer) {
+  const out = [];
+  for (let e = 0; e < s.ends; e++) {
+    const end = (archer.ends && archer.ends[e]) || [];
+    const hits = (archer.hits && archer.hits[e]) || [];
+    for (let i = 0; i < end.length; i++) {
+      const v = end[i], h = hits[i];
+      if (h && typeof h.x === 'number' && typeof h.y === 'number') out.push({ x: h.x, y: h.y, v, approx: false });
+      else {
+        const sh = synthHitForValue(v, s.face, `${s.id}|${archer.id}|${e}|${i}|${v}`);
+        if (sh) out.push(sh);
+      }
+    }
+  }
+  return out;
+}
+
 // Analisis Sebaran Panah (Arrow Grouping / Heatmap & MPI Sight Advice)
 function renderGroupingCard(face, pts, title = '🎯 Peta Sebaran Panah (Grouping & Heatmap)') {
   const valid = pts.filter(h => h && typeof h.x === 'number' && typeof h.y === 'number');
   if (!valid.length) return '';
   const n = valid.length;
-  const mx = valid.reduce((s, p) => s + p.x, 0) / n;
-  const my = valid.reduce((s, p) => s + p.y, 0) / n;
+  const exactPts = valid.filter(h => !h.approx);
+  const hasExact = exactPts.length > 0;
+  const mx = hasExact ? exactPts.reduce((s, p) => s + p.x, 0) / exactPts.length : 0;
+  const my = hasExact ? exactPts.reduce((s, p) => s + p.y, 0) / exactPts.length : 0;
   const spread = Math.sqrt(valid.reduce((s, p) => s + Math.hypot(p.x - mx, p.y - my) ** 2, 0) / n);
   const rings = face === '6ring' ? [5, 6, 7, 8, 9, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const fill = { 1: '#fff', 2: '#fff', 3: '#1d1d1f', 4: '#1d1d1f', 5: '#00B4E4', 6: '#00B4E4', 7: '#F65058', 8: '#F65058', 9: '#FFE552', 10: '#FFE552' };
   const rn = rings.length;
   let g = rings.map((v, i) => `<circle r="${100 * (rn - i) / rn}" fill="${fill[v]}" stroke="${v === 3 || v === 4 ? '#fff' : '#000'}" stroke-width="0.6"/>`).join('');
-  g += valid.map(h => `<circle cx="${h.x}" cy="${h.y}" r="3.2" fill="#22e06b" fill-opacity=".85" stroke="#000" stroke-width="0.8"/>`).join('');
+  // Efek glow heatmap lembut di sekitar tiap titik panah
+  g += valid.map(h => `<circle cx="${h.x}" cy="${h.y}" r="8" fill="${h.approx ? '#00e5ff' : '#22e06b'}" fill-opacity=".22"/>`).join('');
+  g += valid.map(h => `<circle cx="${h.x}" cy="${h.y}" r="3.2" fill="${h.approx ? '#00e5ff' : '#22e06b'}" fill-opacity=".9" stroke="#000" stroke-width="0.8"/>`).join('');
   // Lingkaran radius grup & titik pusat MPI (Mean Point of Impact)
   g += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${Math.max(spread, 4).toFixed(1)}" fill="rgba(255,0,80,.15)" stroke="#ff0055" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-  g += `<path d="M${(mx - 6).toFixed(1)} ${my.toFixed(1)}H${(mx + 6).toFixed(1)}M${mx.toFixed(1)} ${(my - 6).toFixed(1)}V${(my + 6).toFixed(1)}" stroke="#ff0055" stroke-width="2"/>`;
+  if (hasExact) {
+    g += `<path d="M${(mx - 6).toFixed(1)} ${my.toFixed(1)}H${(mx + 6).toFixed(1)}M${mx.toFixed(1)} ${(my - 6).toFixed(1)}V${(my + 6).toFixed(1)}" stroke="#ff0055" stroke-width="2"/>`;
+  }
 
-  const dx = Math.round(mx), dy = Math.round(my);
-  const dirX = dx > 7 ? `Kanan (+${dx}%)` : dx < -7 ? `Kiri (${dx}%)` : 'Tengah Horizontal';
-  const dirY = dy > 7 ? `Bawah (+${dy}%)` : dy < -7 ? `Atas (${Math.abs(dy)}%)` : 'Tengah Vertikal';
-  const sightHint = (Math.abs(dx) <= 7 && Math.abs(dy) <= 7)
-    ? '✅ Grup sudah sangat terpusat di tengah (Bullseye)!'
-    : `🔧 Saran Visir (Follow the Arrow): Geser pin sight sedikit ke arah ${[dx > 7 ? 'Kanan' : dx < -7 ? 'Kiri' : '', dy > 7 ? 'Bawah' : dy < -7 ? 'Atas' : ''].filter(Boolean).join(' & ')}.`;
+  const goldCount = valid.filter(h => h.v === 'X' || h.v === '10' || h.v === '9').length;
+  const goldPct = Math.round((goldCount / n) * 100);
+  let infoHTML = '';
+  if (hasExact) {
+    const dx = Math.round(mx), dy = Math.round(my);
+    const dirX = dx > 7 ? `Kanan (+${dx}%)` : dx < -7 ? `Kiri (${dx}%)` : 'Tengah Horizontal';
+    const dirY = dy > 7 ? `Bawah (+${dy}%)` : dy < -7 ? `Atas (${Math.abs(dy)}%)` : 'Tengah Vertikal';
+    const sightHint = (Math.abs(dx) <= 7 && Math.abs(dy) <= 7)
+      ? '✅ Grup sudah sangat terpusat di tengah (Bullseye)!'
+      : `🔧 Saran Visir (Follow the Arrow): Geser pin sight sedikit ke arah ${[dx > 7 ? 'Kanan' : dx < -7 ? 'Kiri' : '', dy > 7 ? 'Bawah' : dy < -7 ? 'Atas' : ''].filter(Boolean).join(' & ')}.`;
+    infoHTML = `
+      <div><b>🎯 Titik Tengah Grup (MPI):</b> ${dirX} · ${dirY}</div>
+      <div><b>⭕ Kerapatan Grup (Radius):</b> ${spread.toFixed(1)}% dari lebar face (${spread < 18 ? 'Sangat Rapat 🏆' : spread < 35 ? 'Cukup Rapat 👍' : 'Masih Menyebar'})</div>
+      <div><b>🥇 Zona Emas (9–X):</b> ${goldPct}% (${goldCount}/${n} panah)</div>
+      <div style="padding:8px 10px;border-radius:10px;background:var(--surface);font-weight:700">${sightHint}</div>`;
+  } else {
+    infoHTML = `
+      <div><b>⭕ Kerapatan Ring (Radius):</b> ${spread.toFixed(1)}% dari lebar face (${spread < 18 ? 'Sangat Rapat 🏆' : spread < 35 ? 'Cukup Rapat 👍' : 'Masih Menyebar'})</div>
+      <div><b>🥇 Zona Emas (9–X):</b> ${goldPct}% (${goldCount}/${n} panah)</div>
+      <div style="padding:8px 10px;border-radius:10px;background:var(--surface);font-weight:600">💡 Peta sebaran ini berdasarkan skor input <b>Tombol</b>. Gunakan mode <b>Face Target</b> jika ingin analisis arah visir (kiri/kanan/atas/bawah) secara presisi.</div>`;
+  }
 
   return `<div class="card">
     <div class="label">${title} (${n} panah)</div>
     <div class="group-wrap">
       <svg class="group-svg" viewBox="-104 -104 208 208" aria-label="Peta sebaran anak panah">${g}</svg>
-      <div class="small" style="display:flex;flex-direction:column;gap:6px">
-        <div><b>🎯 Titik Tengah Grup (MPI):</b> ${dirX} · ${dirY}</div>
-        <div><b>⭕ Kerapatan Grup (Radius):</b> ${spread.toFixed(1)}% dari lebar face (${spread < 18 ? 'Sangat Rapat 🏆' : spread < 35 ? 'Cukup Rapat 👍' : 'Masih Menyebar'})</div>
-        <div style="padding:8px 10px;border-radius:10px;background:var(--surface);font-weight:700">${sightHint}</div>
-      </div>
+      <div class="small" style="display:flex;flex-direction:column;gap:6px">${infoHTML}</div>
     </div>
   </div>`;
 }
@@ -1879,7 +1938,7 @@ function renderBoard() {
   if (!s) return emptyState('Belum ada pertandingan untuk ditampilkan.');
   const rk = Engine.ranking(s.archers, s), pct = Math.round(Engine.progress(s) * 100);
   const allSessionHits = [];
-  s.archers.forEach(ar => (ar.hits || []).forEach(hArr => (hArr || []).forEach(h => { if (h && h.x != null) allSessionHits.push(h); })));
+  s.archers.forEach(ar => allSessionHits.push(...collectArcherHits(s, ar)));
   return `<section class="view">
   <div class="setup-bg" aria-hidden="true">${archeryBgSVG()}</div>
   <div class="setup-hero">
@@ -2020,12 +2079,12 @@ function renderStats() {
   const useAvg = state.statFmt === 'all';
   const trend = entries.slice(-20).map(x => ({ y: useAvg ? +x.st.avg.toFixed(2) : x.st.total, label: fmtDate(x.s.date) }));
 
-  // Kumpulkan semua titik face target milik pemanah terpilih
+  // Kumpulkan semua titik panah milik pemanah terpilih (Face Target + input Tombol)
   const archerHits = [];
   let hitFace = 'full';
   entries.forEach(x => {
     hitFace = x.s.face;
-    (x.a.hits || []).forEach(hArr => (hArr || []).forEach(h => { if (h && h.x != null) archerHits.push(h); }));
+    archerHits.push(...collectArcherHits(x.s, x.a));
   });
   const sm = (Store.data.sightMarks && Store.data.sightMarks[state.statName]) || {};
 
@@ -2352,7 +2411,7 @@ document.addEventListener('change', ev => {
   if (t.dataset.stat === 'fmt') { state.statFmt = t.value; render(); }
 });
 
-// ---- Kaca Pembesar (Magnifier Loupe) saat menyentuh/menggeser Face Target ----
+// ---- Kaca Pembesar (Magnifier Loupe) ramah scroll HP pada Face Target ----
 let loupeDrag = null;
 function calcTargetPoint(ev, svg) {
   const r = svg.getBoundingClientRect(), k = 208 / r.width;
@@ -2372,26 +2431,59 @@ function updateLoupe(pt) {
   lp.style.top = `${Math.max(75, pt.clientY)}px`;
   lp.classList.add('on');
 }
+function cancelLoupe() {
+  if (loupeDrag && loupeDrag.holdTimer) clearTimeout(loupeDrag.holdTimer);
+  loupeDrag = null;
+  const lp = $('#loupe'); if (lp) lp.classList.remove('on');
+}
 document.addEventListener('pointerdown', ev => {
   const svg = ev.target.closest('#target');
-  if (!svg) return;
-  ev.preventDefault();
-  try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
-  loupeDrag = { svg, pid: ev.pointerId, pt: calcTargetPoint(ev, svg) };
-  updateLoupe(loupeDrag.pt);
+  if (!svg || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+  cancelLoupe();
+  const isTouch = ev.pointerType === 'touch';
+  const pt = calcTargetPoint(ev, svg);
+  const drag = { svg, pid: ev.pointerId, startX: ev.clientX, startY: ev.clientY, pt, isTouch, aiming: !isTouch, moved: false, holdTimer: null };
+  loupeDrag = drag;
+  if (!isTouch) {
+    ev.preventDefault();
+    try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+    updateLoupe(pt);
+  } else {
+    // Di HP: jangan blokir scroll; aktifkan kaca pembesar hanya bila jari ditahan diam >= 240ms
+    drag.holdTimer = setTimeout(() => {
+      if (loupeDrag === drag && !drag.moved) {
+        drag.aiming = true;
+        vibrate(14);
+        updateLoupe(drag.pt);
+      }
+    }, 240);
+  }
 });
 document.addEventListener('pointermove', ev => {
   if (!loupeDrag || ev.pointerId !== loupeDrag.pid) return;
-  ev.preventDefault();
+  if (!loupeDrag.aiming) {
+    // Jika jari bergerak saat belum masuk mode bidik (sedang scroll halaman), batalkan input & jangan zoom
+    if (Math.hypot(ev.clientX - loupeDrag.startX, ev.clientY - loupeDrag.startY) > 8) {
+      loupeDrag.moved = true;
+      cancelLoupe();
+    }
+    return;
+  }
   loupeDrag.pt = calcTargetPoint(ev, loupeDrag.svg);
   updateLoupe(loupeDrag.pt);
 });
+// Cegah scroll hanya ketika mode kaca pembesar sudah aktif (setelah tahan jari)
+document.addEventListener('touchmove', ev => {
+  if (loupeDrag && loupeDrag.aiming) ev.preventDefault();
+}, { passive: false });
+window.addEventListener('scroll', () => {
+  if (loupeDrag && !loupeDrag.aiming) cancelLoupe();
+}, { passive: true });
 function finishLoupe(ev, cancel = false) {
   if (!loupeDrag || (ev && ev.pointerId !== loupeDrag.pid)) return;
-  const { pt } = loupeDrag;
-  loupeDrag = null;
-  const lp = $('#loupe'); if (lp) lp.classList.remove('on');
-  if (!cancel && pt) {
+  const { pt, moved, aiming } = loupeDrag;
+  cancelLoupe();
+  if (!cancel && pt && (aiming || !moved)) {
     pressValue(pt.v, pt.v === 'M' ? null : { x: +pt.x.toFixed(1), y: +pt.y.toFixed(1) });
   }
 }

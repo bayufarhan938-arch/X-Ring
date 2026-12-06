@@ -1,4 +1,4 @@
-const CACHE_NAME = 'xring-v4';
+const CACHE_NAME = 'xring-v5';
 const ASSETS = [
   './',
   './index.html',
